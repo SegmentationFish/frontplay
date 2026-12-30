@@ -1,12 +1,17 @@
 {
   "slug": "snake",
   "title": "贪吃蛇",
-  "tagline": "吃掉果实，别碰到墙和自己。",
+  "titleEn": "Snake",
+  "tagline": "吃掉果实，可穿墙，别咬到自己。",
+  "taglineEn": "Eat, grow, and wrap around the walls.",
   "category": "街机",
+  "categoryEn": "Arcade",
   "difficulty": "轻松",
+  "difficultyEn": "Easy",
   "tags": ["反应", "经典"],
+  "tagsEn": ["Reflex", "Classic"],
   "icon": "snake",
   "added": "2026-12-30",
-  "version": "1.0.0",
-  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+  "version": "1.1.0",
+  "best": { "mode": "high", "prefix": "最高", "unit": "分", "prefixEn": "Best", "unitEn": "pts" }
 }

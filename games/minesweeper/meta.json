@@ -1,10 +1,15 @@
 {
   "slug": "minesweeper",
   "title": "扫雷",
+  "titleEn": "Minesweeper",
   "tagline": "翻开所有安全格，避开地雷。",
+  "taglineEn": "Reveal every safe cell, avoid the mines.",
   "category": "策略",
+  "categoryEn": "Strategy",
   "difficulty": "进阶",
+  "difficultyEn": "Medium",
   "tags": ["推理", "经典"],
+  "tagsEn": ["Logic", "Classic"],
   "icon": "minesweeper",
   "added": "2026-12-30",
   "version": "1.0.0"

@@ -7,6 +7,11 @@
 
   var PREFIX = 'frontplay:';
   var root = document.documentElement;
+  var FP = (window.FrontPlay = window.FrontPlay || {});
+
+  function label(key, fallback) {
+    return FP.i18n ? FP.i18n.t(key) : fallback;
+  }
 
   /* ------------------------------ 本地存储 ------------------------------ */
   var store = {
@@ -55,13 +60,14 @@
 
   function syncThemeButtons() {
     var theme = currentTheme();
-    var next = theme === 'dark' ? '浅色' : '深色';
+    var key = theme === 'dark' ? 'nav.themeToLight' : 'nav.themeToDark';
+    var text = label(key, theme === 'dark' ? '切换到浅色主题' : '切换到深色主题');
     var nodes = document.querySelectorAll('[data-action="theme"]');
     for (var i = 0; i < nodes.length; i++) {
       var btn = nodes[i];
       btn.innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
-      btn.setAttribute('aria-label', '切换到' + next + '主题');
-      btn.setAttribute('title', '切换到' + next + '主题');
+      btn.setAttribute('aria-label', text);
+      btn.setAttribute('title', text);
     }
   }
 
@@ -105,13 +111,14 @@
 
   function syncMuteButtons() {
     var muted = isMuted();
+    var text = label(muted ? 'nav.unmute' : 'nav.mute', muted ? '开启音效' : '关闭音效');
     var nodes = document.querySelectorAll('[data-action="mute"]');
     for (var i = 0; i < nodes.length; i++) {
       var btn = nodes[i];
       btn.innerHTML = muted ? ICONS.mute : ICONS.volume;
       btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
-      btn.setAttribute('aria-label', muted ? '开启音效' : '关闭音效');
-      btn.setAttribute('title', muted ? '开启音效' : '关闭音效');
+      btn.setAttribute('aria-label', text);
+      btn.setAttribute('title', text);
     }
   }
 
@@ -279,7 +286,14 @@
       } else if (action === 'mute') {
         setMuted(!isMuted());
         if (!isMuted()) sfx.tap();
+      } else if (action === 'lang') {
+        if (FP.i18n) FP.i18n.toggle();
       }
+    });
+
+    window.addEventListener('frontplay:langchange', function () {
+      syncThemeButtons();
+      syncMuteButtons();
     });
 
     if (window.matchMedia) {
@@ -292,26 +306,24 @@
     }
   }
 
-  window.FrontPlay = {
-    store: store,
-    theme: {
-      current: currentTheme,
-      apply: applyTheme,
-      toggle: toggleTheme,
-      sync: syncThemeButtons
-    },
-    sfx: sfx,
-    isMuted: isMuted,
-    setMuted: setMuted,
-    best: best,
-    announce: announce,
-    swipe: swipe,
-    fmt: fmt,
-    isCoarse: isCoarse,
-    prefersReducedMotion: prefersReducedMotion,
-    cssVar: cssVar,
-    icons: ICONS
+  FP.store = store;
+  FP.theme = {
+    current: currentTheme,
+    apply: applyTheme,
+    toggle: toggleTheme,
+    sync: syncThemeButtons
   };
+  FP.sfx = sfx;
+  FP.isMuted = isMuted;
+  FP.setMuted = setMuted;
+  FP.best = best;
+  FP.announce = announce;
+  FP.swipe = swipe;
+  FP.fmt = fmt;
+  FP.isCoarse = isCoarse;
+  FP.prefersReducedMotion = prefersReducedMotion;
+  FP.cssVar = cssVar;
+  FP.icons = ICONS;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

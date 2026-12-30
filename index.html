@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>FrontPlay · 浏览器小游戏合集</title>
+  <title data-i18n="hub.pageTitle">FrontPlay · 浏览器小游戏合集</title>
   <meta name="description" content="无需安装、离线可玩的浏览器小游戏合集。">
   <meta name="theme-color" content="#f2f0e9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
@@ -24,15 +24,16 @@
   <link rel="stylesheet" href="shared/tokens.css">
   <link rel="stylesheet" href="shared/base.css">
   <link rel="stylesheet" href="assets/hub.css">
+  <script src="shared/i18n.js" defer></script>
   <script src="shared/game-shell.js" defer></script>
   <script src="assets/hub.js" defer></script>
 </head>
 <body class="hub">
-  <a class="skip-link" href="#catalog">跳到游戏列表</a>
+  <a class="skip-link" href="#catalog" data-i18n="hub.skip">跳到游戏列表</a>
 
   <header class="hub-top">
     <div class="hub-top-inner">
-      <a class="brand" href="./" aria-label="FrontPlay 首页">
+      <a class="brand" href="./" aria-label="FrontPlay">
         <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
           <rect x="2" y="2" width="11" height="11" rx="2.5" fill="currentColor"/>
           <rect x="15" y="2" width="11" height="11" rx="2.5" fill="currentColor" opacity=".32"/>
@@ -42,7 +43,8 @@
         <span class="brand-name">FrontPlay</span>
       </a>
       <div class="hub-actions">
-        <a class="hub-link" href="#add-game">新增游戏</a>
+        <a class="hub-link" href="#add-game" data-i18n="hub.addGame">新增游戏</a>
+        <button class="btn btn-icon btn-ghost btn-lang" type="button" data-action="lang" aria-label="Switch to English">EN</button>
         <button class="btn btn-icon btn-ghost" type="button" data-action="theme" aria-label="切换主题"></button>
       </div>
     </div>
@@ -51,20 +53,20 @@
   <main class="hub-main">
     <section class="intro" aria-labelledby="page-title">
       <div class="intro-copy">
-        <h1 id="page-title">浏览器小游戏合集</h1>
-        <p class="intro-lead">无需安装，离线可玩。</p>
+        <h1 id="page-title" data-i18n="hub.title">浏览器小游戏合集</h1>
+        <p class="intro-lead" data-i18n="hub.lead">无需安装，离线可玩。</p>
       </div>
-      <dl class="summary" aria-label="合集概况">
+      <dl class="summary" aria-label="Overview">
         <div class="summary-item">
-          <dt>游戏</dt>
+          <dt data-i18n="hub.statGames">游戏</dt>
           <dd id="stat-games">—</dd>
         </div>
         <div class="summary-item">
-          <dt>分类</dt>
+          <dt data-i18n="hub.statCats">分类</dt>
           <dd id="stat-cats">—</dd>
         </div>
         <div class="summary-item">
-          <dt>最近更新</dt>
+          <dt data-i18n="hub.statUpdated">最近更新</dt>
           <dd id="stat-updated">—</dd>
         </div>
       </dl>
@@ -72,34 +74,34 @@
 
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
       <div class="catalog-head">
-        <h2 id="catalog-title">游戏列表</h2>
+        <h2 id="catalog-title" data-i18n="hub.listTitle">游戏列表</h2>
         <p class="catalog-count" id="result-count" aria-live="polite"></p>
       </div>
 
       <div class="toolbar">
         <div class="field field-search">
-          <label for="q">搜索</label>
+          <label for="q" data-i18n="hub.search">搜索</label>
           <div class="input-wrap">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="6.5"/>
               <path d="m16 16 4.5 4.5"/>
             </svg>
-            <input id="q" type="search" placeholder="名称或标签" autocomplete="off" spellcheck="false">
+            <input id="q" type="search" placeholder="名称或标签" data-i18n-placeholder="hub.searchPlaceholder" autocomplete="off" spellcheck="false">
           </div>
         </div>
         <div class="field field-sort">
-          <label for="sort">排序</label>
+          <label for="sort" data-i18n="hub.sort">排序</label>
           <div class="select-wrap">
             <select id="sort">
-              <option value="newest">最近更新</option>
-              <option value="name">按名称</option>
+              <option value="newest" data-i18n="hub.sortNewest">最近更新</option>
+              <option value="name" data-i18n="hub.sortName">按名称</option>
             </select>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </div>
         </div>
       </div>
 
-      <div class="filters" id="filters" role="group" aria-label="按分类筛选"></div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
 
       <div class="grid" id="grid" aria-busy="true"></div>
 
@@ -115,12 +117,12 @@
 
   <footer class="hub-foot" id="add-game">
     <div class="hub-foot-inner">
-      <h2>新增游戏</h2>
+      <h2 data-i18n="hub.footTitle">新增游戏</h2>
       <ol class="foot-steps">
-        <li>在 <code>games/</code> 下新建文件夹，放入 <code>index.html</code> 与 <code>meta.json</code>。</li>
-        <li>运行 <code>npm run manifest</code>，提交并推送。</li>
+        <li data-i18n-html="hub.footStep1">在 <code>games/</code> 下新建文件夹，放入 <code>index.html</code> 与 <code>meta.json</code>。</li>
+        <li data-i18n-html="hub.footStep2">运行 <code>npm run manifest</code>，提交并推送。</li>
       </ol>
-      <p class="foot-meta">游戏清单由 <code>games/manifest.json</code> 动态读取，主页无需改动。</p>
+      <p class="foot-meta" data-i18n-html="hub.footMeta">游戏清单由 <code>games/manifest.json</code> 动态读取，主页无需改动。</p>
     </div>
   </footer>
 </body>

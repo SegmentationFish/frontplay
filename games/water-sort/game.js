@@ -1,17 +1,96 @@
 /* ==========================================================================
-   倒水
-   随机生成局面并用求解器验证可解；点击选瓶与倒水；撤销、提示、逐关递增
+   倒水（3D）
+   随机生成局面并用求解器验证可解；CSS 3D 圆柱瓶；撤销、提示、逐关递增
    ========================================================================== */
 (function () {
   'use strict';
 
   var FP = window.FrontPlay;
   var CAP = 4;
+  var FACES = 12;
   var LETTERS = 'ABCDEFGH';
-  var NAMES = ['橙红', '蓝', '绿', '黄', '紫', '青', '玫红', '橄榄'];
   var MAX_LEVEL = 99;
+  var COLOR_NAMES = {
+    zh: ['橙红', '蓝', '绿', '黄', '紫', '青', '玫红', '橄榄'],
+    en: ['Orange', 'Blue', 'Green', 'Yellow', 'Purple', 'Teal', 'Rose', 'Olive']
+  };
+
+  FP.i18n.register({
+    zh: {
+      'water.pageTitle': '倒水 · FrontPlay',
+      'water.title': '倒水',
+      'water.tagline': '把同色液体倒进同一只瓶子。',
+      'water.skip': '跳到游戏',
+      'water.note': '点击瓶子倒水，拖动可旋转视角。',
+      'water.winKicker': '第 {level} 关完成',
+      'water.winTitle': '全部归位',
+      'water.winText': '用了 {moves} 步。',
+      'water.bottle': '瓶子 {n}：{colors}{fromBottom}',
+      'water.bottleEmpty': '瓶子 {n}：空瓶',
+      'water.fromBottom': '（从底到顶）',
+      'water.annEmpty': '空瓶',
+      'water.annSelected': '已选中瓶子 {n}',
+      'water.annDeselected': '已取消选中',
+      'water.annCantPour': '无法倒入',
+      'water.annPoured': '已倒入，步数 {moves}',
+      'water.annUndo': '已撤销',
+      'water.annRestart': '已重新开始',
+      'water.annNoHint': '当前局面没有找到提示',
+      'water.annHint': '提示：把瓶子 {from} 倒入瓶子 {to}',
+      'water.annWin': '第 {level} 关完成，用了 {moves} 步',
+      'water.annLevel': '第 {level} 关',
+      'water.helpPick': '选中瓶子，再点另一只倒入',
+      'water.helpRule': '只能倒同色，或倒入空瓶',
+      'water.helpKeys': '撤销 / 提示 / 重新开始',
+      'water.keyClick': '点击',
+      'water.keyRule': '规则'
+    },
+    en: {
+      'water.pageTitle': 'Water Sort · FrontPlay',
+      'water.title': 'Water Sort',
+      'water.tagline': 'Pour matching colors into one bottle.',
+      'water.skip': 'Skip to game',
+      'water.note': 'Tap a bottle to pour. Drag to rotate the view.',
+      'water.winKicker': 'Level {level} clear',
+      'water.winTitle': 'All sorted',
+      'water.winText': '{moves} moves.',
+      'water.bottle': 'Bottle {n}: {colors}{fromBottom}',
+      'water.bottleEmpty': 'Bottle {n}: empty',
+      'water.fromBottom': ' (bottom to top)',
+      'water.annEmpty': 'Empty bottle',
+      'water.annSelected': 'Bottle {n} selected',
+      'water.annDeselected': 'Selection cleared',
+      'water.annCantPour': 'Cannot pour there',
+      'water.annPoured': 'Poured, {moves} moves',
+      'water.annUndo': 'Undone',
+      'water.annRestart': 'Restarted',
+      'water.annNoHint': 'No hint found for this position',
+      'water.annHint': 'Hint: pour bottle {from} into bottle {to}',
+      'water.annWin': 'Level {level} clear in {moves} moves',
+      'water.annLevel': 'Level {level}',
+      'water.helpPick': 'Select a bottle, then another to pour',
+      'water.helpRule': 'Pour only onto the same color or an empty bottle',
+      'water.helpKeys': 'Undo / Hint / Restart',
+      'water.keyClick': 'Tap',
+      'water.keyRule': 'Rule'
+    }
+  });
+
+  function T(key, vars) {
+    return FP.i18n.t(key, vars);
+  }
+
+  function isEn() {
+    return FP.i18n.lang() === 'en';
+  }
+
+  function colorName(index) {
+    var names = COLOR_NAMES[isEn() ? 'en' : 'zh'] || COLOR_NAMES.zh;
+    return names[index] || String(index);
+  }
 
   var els = {
+    wrap: document.getElementById('bottles-wrap'),
     bottles: document.getElementById('bottles'),
     overlay: document.getElementById('overlay'),
     overlayKicker: document.getElementById('overlay-kicker'),
@@ -38,10 +117,26 @@
   var hintTimer = null;
   var state = 'playing'; // playing | won
 
+  /* 视角 */
+  var spin = -18;
+  var tilt = -14;
+  var press = null;
+  var suppressClickUntil = 0;
+
   /* ------------------------------ 工具 ------------------------------ */
   function clone(list) {
     return list.map(function (b) {
       return b.slice();
+    });
+  }
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
   }
 
@@ -181,20 +276,27 @@
     return { bottles: last, colors: count };
   }
 
-  /* ------------------------------ 渲染 ------------------------------ */
-  function esc(value) {
-    return String(value).replace(/[&<>"']/g, function (ch) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
-    });
+  /* ------------------------------ 3D 渲染 ------------------------------ */
+  function repeatFaces(cls, count) {
+    var out = '';
+    for (var i = 0; i < count; i++) {
+      out += '<span class="' + cls + '" style="--i:' + i + '"></span>';
+    }
+    return out;
   }
 
-  function bottleLabel(levels) {
-    if (!levels.length) return '空瓶';
-    return levels
-      .map(function (c) {
-        return NAMES[c] || String(c);
-      })
-      .join('、') + '（从底到顶）';
+  function bottleLabel(levels, index) {
+    var n = index + 1;
+    if (!levels.length) return T('water.bottleEmpty', { n: n });
+    var sep = isEn() ? ', ' : '、';
+    var names = levels.map(function (c) {
+      return colorName(c);
+    });
+    return T('water.bottle', {
+      n: n,
+      colors: names.join(sep),
+      fromBottom: T('water.fromBottom')
+    });
   }
 
   function renderBottles(prevLengths, focusIndex) {
@@ -205,22 +307,47 @@
       if (selected === i) classes.push('is-selected');
       if (hint && hint[0] === i) classes.push('is-hint-from');
       if (hint && hint[1] === i) classes.push('is-hint-to');
-
       var prevLen = prevLengths ? prevLengths[i] : -1;
+
       html +=
         '<button class="' + classes.join(' ') + '" type="button" data-index="' + i + '"' +
         ' aria-pressed="' + (selected === i ? 'true' : 'false') + '"' +
-        ' aria-label="瓶子 ' + (i + 1) + '：' + esc(bottleLabel(levels)) + '">';
-      html += '<span class="bottle-glass" aria-hidden="true">';
+        ' aria-label="' + esc(bottleLabel(levels, i)) + '">';
+      html += '<span class="bottle-stage" aria-hidden="true"><span class="bottle-3d">';
+      html +=
+        '<span class="glass">' +
+        repeatFaces('glass-face', FACES) +
+        '<span class="glass-rim glass-rim-top"></span>' +
+        '<span class="glass-rim glass-rim-bottom"></span>' +
+        '</span>';
+
       for (var k = 0; k < levels.length; k++) {
         var isNew = prevLen >= 0 && k >= prevLen;
         html +=
-          '<span class="liquid' + (isNew ? ' is-new' : '') + '" style="background: var(--tone-' + (levels[k] + 1) + ')">' +
-          '<span class="liquid-tag">' + LETTERS[levels[k]] + '</span>' +
+          '<span class="liquid-layer' + (isNew ? ' is-new' : '') + '" style="--k:' + k + '; --c: var(--tone-' + (levels[k] + 1) + ')">' +
+          repeatFaces('liquid-face', FACES) +
           '</span>';
       }
-      html += '</span><span class="bottle-no" aria-hidden="true">' + (i + 1) + '</span></button>';
+
+      if (levels.length) {
+        var topColor = levels[levels.length - 1];
+        html +=
+          '<span class="liquid-surface" style="--k:' + (levels.length - 1) + '; --c: var(--tone-' + (topColor + 1) + ')"></span>';
+      }
+
+      html += '</span></span>';
+
+      var top = levels.length ? levels[levels.length - 1] : -1;
+      html += '<span class="bottle-meta" aria-hidden="true">';
+      if (top >= 0) {
+        html +=
+          '<span class="bottle-tag" style="--c: var(--tone-' + (top + 1) + ')">' + LETTERS[top] + '</span>';
+      } else {
+        html += '<span class="bottle-tag is-empty"></span>';
+      }
+      html += '<span class="bottle-no">' + (i + 1) + '</span></span></button>';
     }
+
     els.bottles.innerHTML = html;
 
     if (typeof focusIndex === 'number' && els.bottles.children[focusIndex]) {
@@ -259,6 +386,12 @@
     hintTimer = null;
   }
 
+  function showWinOverlay() {
+    els.overlayKicker.textContent = T('water.winKicker', { level: level });
+    els.overlayTitle.textContent = T('water.winTitle');
+    els.overlayText.textContent = T('water.winText', { moves: moves });
+  }
+
   function resetToInitial() {
     clearHintTimer();
     bottles = clone(initial.bottles);
@@ -288,20 +421,18 @@
     selected = null;
     FP.store.set('water-sort:level', level + 1);
     FP.sfx.win();
-    els.overlayKicker.textContent = '第 ' + level + ' 关完成';
-    els.overlayTitle.textContent = '全部归位';
-    els.overlayText.textContent = '用了 ' + moves + ' 步。';
+    showWinOverlay();
     els.overlay.hidden = false;
     renderBottles();
     updateStats();
     els.nextBtn.focus({ preventScroll: true });
-    FP.announce('第 ' + level + ' 关完成，用了 ' + moves + ' 步');
+    FP.announce(T('water.annWin', { level: level, moves: moves }));
   }
 
   function nextLevel() {
     FP.sfx.tap();
     startLevel(level + 1);
-    FP.announce('第 ' + level + ' 关');
+    FP.announce(T('water.annLevel', { level: level }));
     var first = els.bottles.querySelector('.bottle');
     if (first) first.focus({ preventScroll: true });
   }
@@ -309,7 +440,7 @@
   function restart() {
     FP.sfx.tap();
     resetToInitial();
-    FP.announce('已重新开始');
+    FP.announce(T('water.annRestart'));
   }
 
   function undo() {
@@ -324,7 +455,7 @@
     renderBottles();
     updateStats();
     FP.sfx.tap();
-    FP.announce('已撤销');
+    FP.announce(T('water.annUndo'));
   }
 
   function hintAction() {
@@ -336,7 +467,7 @@
       hint = null;
       hintPath = null;
       renderBottles();
-      FP.announce('当前局面没有找到提示');
+      FP.announce(T('water.annNoHint'));
       return;
     }
     clearHintTimer();
@@ -344,7 +475,7 @@
     selected = null;
     renderBottles();
     FP.sfx.tap();
-    FP.announce('提示：把瓶子 ' + (hint[0] + 1) + ' 倒入瓶子 ' + (hint[1] + 1));
+    FP.announce(T('water.annHint', { from: hint[0] + 1, to: hint[1] + 1 }));
     hintTimer = window.setTimeout(function () {
       hint = null;
       if (state === 'playing') renderBottles();
@@ -378,7 +509,7 @@
     if (isSolved(bottles)) {
       win();
     } else {
-      FP.announce('已倒入，步数 ' + moves);
+      FP.announce(T('water.annPoured', { moves: moves }));
     }
   }
 
@@ -390,13 +521,13 @@
     if (selected === null) {
       if (!bottles[index].length) {
         renderBottles(null, index);
-        FP.announce('空瓶');
+        FP.announce(T('water.annEmpty'));
         return;
       }
       selected = index;
       FP.sfx.tap();
       renderBottles(null, index);
-      FP.announce('已选中瓶子 ' + (index + 1));
+      FP.announce(T('water.annSelected', { n: index + 1 }));
       return;
     }
 
@@ -404,7 +535,7 @@
       selected = null;
       FP.sfx.tap();
       renderBottles(null, index);
-      FP.announce('已取消选中');
+      FP.announce(T('water.annDeselected'));
       return;
     }
 
@@ -417,20 +548,47 @@
       selected = index;
       FP.sfx.tap();
       renderBottles(null, index);
-      FP.announce('已选中瓶子 ' + (index + 1));
+      FP.announce(T('water.annSelected', { n: index + 1 }));
     } else {
       selected = null;
       renderBottles(null, index);
-      FP.announce('无法倒入');
+      FP.announce(T('water.annCantPour'));
     }
   }
 
   /* ------------------------------ 事件 ------------------------------ */
   els.bottles.addEventListener('click', function (e) {
+    if (Date.now() < suppressClickUntil) return;
     var btn = e.target.closest ? e.target.closest('[data-index]') : null;
     if (!btn) return;
     handleBottle(Number(btn.getAttribute('data-index')));
   });
+
+  /* 拖动旋转视角 */
+  els.wrap.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    press = { x: e.clientX, y: e.clientY, spin: spin, tilt: tilt, moved: false };
+  });
+
+  els.wrap.addEventListener('pointermove', function (e) {
+    if (!press) return;
+    var dx = e.clientX - press.x;
+    var dy = e.clientY - press.y;
+    if (!press.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+    press.moved = true;
+    spin = clamp(press.spin + dx * 0.4, -60, 60);
+    tilt = clamp(press.tilt - dy * 0.22, -30, -2);
+    els.bottles.style.setProperty('--spin', spin.toFixed(1) + 'deg');
+    els.bottles.style.setProperty('--tilt', tilt.toFixed(1) + 'deg');
+    suppressClickUntil = Date.now() + 150;
+  });
+
+  function endPress() {
+    press = null;
+  }
+
+  els.wrap.addEventListener('pointerup', endPress);
+  els.wrap.addEventListener('pointercancel', endPress);
 
   els.undoBtn.addEventListener('click', undo);
   els.hintBtn.addEventListener('click', hintAction);
@@ -446,7 +604,7 @@
     if (key === 'escape' && selected !== null && state === 'playing') {
       selected = null;
       renderBottles();
-      FP.announce('已取消选中');
+      FP.announce(T('water.annDeselected'));
       return;
     }
     if (key === 'u') {
@@ -459,6 +617,11 @@
       e.preventDefault();
       restart();
     }
+  });
+
+  window.addEventListener('frontplay:langchange', function () {
+    renderBottles();
+    if (state === 'won') showWinOverlay();
   });
 
   /* ------------------------------ 启动 ------------------------------ */

@@ -1,17 +1,18 @@
 # FrontPlay
 
-浏览器小游戏合集。纯静态，无构建步骤，可部署到 GitHub Pages。
+浏览器小游戏合集，纯静态，无构建步骤，可部署到 GitHub Pages。界面支持中英双语。
 
 ## 游戏
 
 | 游戏 | 目录 |
 | --- | --- |
-| 贪吃蛇 | `games/snake/` |
+| 贪吃蛇（穿墙） | `games/snake/` |
 | 俄罗斯方块 | `games/tetris/` |
-| 倒水 | `games/water-sort/` |
+| 倒水（3D） | `games/water-sort/` |
 | 2048 | `games/2048/` |
 | 打砖块 | `games/breakout/` |
 | 扫雷 | `games/minesweeper/` |
+| 跳一跳（3D） | `games/jump/` |
 
 ## 本地预览
 
@@ -29,26 +30,35 @@ python -m http.server 8080
 
 主页运行时读取清单，无需改动 `index.html` 或 `assets/hub.js`。
 
-`meta.json` 字段：
+`meta.json` 示例（中英字段均为必填）：
 
 ```json
 {
   "slug": "snake",
   "title": "贪吃蛇",
-  "tagline": "吃掉果实，别碰到墙和自己。",
+  "titleEn": "Snake",
+  "tagline": "吃掉果实，可穿墙，别咬到自己。",
+  "taglineEn": "Eat, grow, and wrap around the walls.",
   "category": "街机",
+  "categoryEn": "Arcade",
   "difficulty": "轻松",
+  "difficultyEn": "Easy",
   "tags": ["反应", "经典"],
+  "tagsEn": ["Reflex", "Classic"],
   "icon": "snake",
   "added": "2026-12-30",
-  "version": "1.0.0",
-  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+  "version": "1.1.0",
+  "best": { "mode": "high", "prefix": "最高", "unit": "分", "prefixEn": "Best", "unitEn": "pts" }
 }
 ```
 
 - `slug` 必须与目录名一致。
 - `best` 可省略；`mode` 为 `high` 或 `low`。
 - `icon` 对应 `assets/hub.js` 中的缩略图键，未匹配时使用默认图形。
+
+## 双语
+
+页面右上角的 `EN / 中` 按钮切换语言，选择保存在 `localStorage` 的 `frontplay:lang`。页面文案用 `data-i18n` 标记，脚本内通过 `FrontPlay.i18n.t(key, vars)` 取词；共享文案在 `shared/i18n.js`，各游戏字典在对应 `game.js` 顶部。
 
 ## 部署
 

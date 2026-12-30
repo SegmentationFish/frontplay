@@ -10,6 +10,67 @@
   var COLS = 10;
   var ROWS = 20;
 
+  FP.i18n.register({
+    zh: {
+      'tetris.pageTitle': '俄罗斯方块 · FrontPlay',
+      'tetris.title': '俄罗斯方块',
+      'tetris.tagline': '消除整行，坚持得更久。',
+      'tetris.skip': '跳到游戏',
+      'tetris.overText': '得分 {score}，消行 {lines}。',
+      'tetris.canvas': '俄罗斯方块棋盘，分数 {score}，消行 {lines}，等级 {level}',
+      'tetris.helpMove': '左右移动',
+      'tetris.helpRotate': '旋转',
+      'tetris.helpDrop': '软降 / 硬降',
+      'tetris.helpHold': '暂存',
+      'tetris.helpPause': '暂停',
+      'tetris.keySpace': '空格',
+      'tetris.padHold': '暂存',
+      'tetris.padRotate': '旋转',
+      'tetris.padHard': '硬降',
+      'tetris.padLeft': '左',
+      'tetris.padDown': '下',
+      'tetris.padRight': '右',
+      'tetris.annStart': '开始',
+      'tetris.annPaused': '已暂停',
+      'tetris.annResumed': '继续',
+      'tetris.annRestart': '重新开始',
+      'tetris.annLevel': '等级 {level}',
+      'tetris.annClear': '消除 {n} 行，得分 {score}',
+      'tetris.annOver': '游戏结束，得分 {score}'
+    },
+    en: {
+      'tetris.pageTitle': 'Tetris · FrontPlay',
+      'tetris.title': 'Tetris',
+      'tetris.tagline': 'Clear lines and keep going.',
+      'tetris.skip': 'Skip to game',
+      'tetris.overText': 'Score {score}, {lines} lines.',
+      'tetris.canvas': 'Tetris board, score {score}, {lines} lines, level {level}',
+      'tetris.helpMove': 'Move',
+      'tetris.helpRotate': 'Rotate',
+      'tetris.helpDrop': 'Soft / hard drop',
+      'tetris.helpHold': 'Hold',
+      'tetris.helpPause': 'Pause',
+      'tetris.keySpace': 'Space',
+      'tetris.padHold': 'Hold',
+      'tetris.padRotate': 'Rotate',
+      'tetris.padHard': 'Drop',
+      'tetris.padLeft': 'Left',
+      'tetris.padDown': 'Down',
+      'tetris.padRight': 'Right',
+      'tetris.annStart': 'Start',
+      'tetris.annPaused': 'Paused',
+      'tetris.annResumed': 'Resumed',
+      'tetris.annRestart': 'Restart',
+      'tetris.annLevel': 'Level {level}',
+      'tetris.annClear': 'Cleared {n} lines, score {score}',
+      'tetris.annOver': 'Game over, score {score}'
+    }
+  });
+
+  function T(key, vars) {
+    return FP.i18n.t(key, vars);
+  }
+
   var SHAPES = {
     I: [
       [0, 0, 0, 0],
@@ -288,7 +349,7 @@
     levelEl.textContent = String(level);
     canvas.setAttribute(
       'aria-label',
-      '俄罗斯方块棋盘，分数 ' + score + '，消行 ' + lines + '，等级 ' + level
+      T('tetris.canvas', { score: score, lines: lines, level: level })
     );
   }
 
@@ -299,35 +360,35 @@
     }
     overlay.hidden = false;
     if (kind === 'idle') {
-      overlayKicker.textContent = '准备开始';
-      overlayTitle.textContent = '俄罗斯方块';
-      overlayText.textContent = '点击「开始游戏」，或按空格键。';
+      overlayKicker.textContent = T('overlay.ready');
+      overlayTitle.textContent = T('tetris.title');
+      overlayText.textContent = T('overlay.startHint');
     } else if (kind === 'paused') {
-      overlayKicker.textContent = '已暂停';
-      overlayTitle.textContent = '暂停中';
-      overlayText.textContent = '当前分数 ' + score + '。';
+      overlayKicker.textContent = T('overlay.pausedKicker');
+      overlayTitle.textContent = T('overlay.pausedTitle');
+      overlayText.textContent = T('overlay.pausedText', { score: score });
     } else {
-      overlayKicker.textContent = '本局结束';
-      overlayTitle.textContent = '游戏结束';
-      overlayText.textContent = '得分 ' + score + '，消行 ' + lines + '。';
+      overlayKicker.textContent = T('overlay.overKicker');
+      overlayTitle.textContent = T('overlay.overTitle');
+      overlayText.textContent = T('tetris.overText', { score: score, lines: lines });
     }
   }
 
   function syncControls() {
     if (state === 'idle') {
-      primaryBtn.textContent = '开始游戏';
+      primaryBtn.textContent = T('btn.start');
       restartBtn.disabled = true;
       setOverlay('idle');
     } else if (state === 'running') {
-      primaryBtn.textContent = '暂停';
+      primaryBtn.textContent = T('btn.pause');
       restartBtn.disabled = false;
       setOverlay(null);
     } else if (state === 'paused') {
-      primaryBtn.textContent = '继续';
+      primaryBtn.textContent = T('btn.resume');
       restartBtn.disabled = false;
       setOverlay('paused');
     } else {
-      primaryBtn.textContent = '再来一局';
+      primaryBtn.textContent = T('btn.again');
       restartBtn.disabled = false;
       setOverlay('over');
     }
@@ -445,10 +506,10 @@
       if (nextLevel !== level) {
         level = nextLevel;
         updateStats();
-        FP.announce('等级 ' + level);
+        FP.announce(T('tetris.annLevel', { level: level }));
       }
       FP.sfx.clear();
-      FP.announce('消除 ' + cleared + ' 行，得分 ' + score);
+      FP.announce(T('tetris.annClear', { n: cleared, score: score }));
     } else {
       FP.sfx.drop();
     }
@@ -548,14 +609,14 @@
     lastTime = 0;
     syncControls();
     FP.sfx.tap();
-    FP.announce('开始');
+    FP.announce(T('tetris.annStart'));
   }
 
   function pause() {
     if (state !== 'running') return;
     state = 'paused';
     syncControls();
-    FP.announce('已暂停');
+    FP.announce(T('tetris.annPaused'));
   }
 
   function resume() {
@@ -565,7 +626,7 @@
     lastTime = 0;
     syncControls();
     FP.sfx.tap();
-    FP.announce('继续');
+    FP.announce(T('tetris.annResumed'));
   }
 
   function restart() {
@@ -575,7 +636,7 @@
     lastTime = 0;
     syncControls();
     FP.sfx.tap();
-    FP.announce('重新开始');
+    FP.announce(T('tetris.annRestart'));
   }
 
   function gameOver() {
@@ -583,7 +644,7 @@
     piece = null;
     syncControls();
     FP.sfx.over();
-    FP.announce('游戏结束，得分 ' + score);
+    FP.announce(T('tetris.annOver', { score: score }));
   }
 
   /* ------------------------------ 主循环 ------------------------------ */
@@ -701,6 +762,10 @@
     refreshColors();
     drawMinis();
     draw();
+  });
+
+  window.addEventListener('frontplay:langchange', function () {
+    syncControls();
   });
 
   if (window.ResizeObserver) {

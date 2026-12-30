@@ -7,10 +7,89 @@
 
   var FP = window.FrontPlay;
 
+  FP.i18n.register({
+    zh: {
+      'mine.pageTitle': '扫雷 · FrontPlay',
+      'mine.title': '扫雷',
+      'mine.tagline': '翻开所有安全格，避开地雷。',
+      'mine.skip': '跳到游戏',
+      'mine.note': '左键翻开，右键或长按标旗；点已翻开的数字可快速展开周围。',
+      'mine.easy': '初级',
+      'mine.medium': '中级',
+      'mine.hard': '高级',
+      'mine.statusIdle': '点击任意格开始',
+      'mine.statusPlaying': '进行中',
+      'mine.statusWon': '全部排除',
+      'mine.statusLost': '踩到雷了',
+      'mine.bestTimeValue': '{s} 秒',
+      'mine.helpReveal': '翻开格子',
+      'mine.helpFlag': '标旗',
+      'mine.helpMove': '移动焦点',
+      'mine.keyClick': '点击',
+      'mine.keyRight': '右键',
+      'mine.cell': '第 {r} 行第 {c} 列',
+      'mine.cellFlagged': '，已标旗',
+      'mine.cellWrong': '，错误标旗',
+      'mine.cellMine': '，地雷',
+      'mine.cellAdj': '，周围 {n} 颗雷',
+      'mine.cellBlank': '，空白',
+      'mine.cellHidden': '，未翻开',
+      'mine.annNew': '新的一局，{diff}',
+      'mine.annFlag': '第 {r} 行第 {c} 列已标旗',
+      'mine.annUnflag': '第 {r} 行第 {c} 列取消标旗',
+      'mine.annLose': '踩到雷了，游戏结束',
+      'mine.annWin': '胜利，用时 {s} 秒',
+      'mine.annWinRecord': '胜利，用时 {s} 秒，新纪录',
+      'mine.annDiff': '难度：{diff}',
+      'mine.annFlagOn': '标旗模式已开启',
+      'mine.annFlagOff': '标旗模式已关闭'
+    },
+    en: {
+      'mine.pageTitle': 'Minesweeper · FrontPlay',
+      'mine.title': 'Minesweeper',
+      'mine.tagline': 'Reveal every safe cell, avoid the mines.',
+      'mine.skip': 'Skip to game',
+      'mine.note': 'Left click reveals, right click or long press flags. Click a number to clear around it.',
+      'mine.easy': 'Easy',
+      'mine.medium': 'Medium',
+      'mine.hard': 'Hard',
+      'mine.statusIdle': 'Click any cell to start',
+      'mine.statusPlaying': 'In progress',
+      'mine.statusWon': 'All cleared',
+      'mine.statusLost': 'Hit a mine',
+      'mine.bestTimeValue': '{s} s',
+      'mine.helpReveal': 'Reveal',
+      'mine.helpFlag': 'Flag',
+      'mine.helpMove': 'Move focus',
+      'mine.keyClick': 'Click',
+      'mine.keyRight': 'Right click',
+      'mine.cell': 'Row {r}, column {c}',
+      'mine.cellFlagged': ', flagged',
+      'mine.cellWrong': ', wrong flag',
+      'mine.cellMine': ', mine',
+      'mine.cellAdj': ', {n} mines around',
+      'mine.cellBlank': ', blank',
+      'mine.cellHidden': ', hidden',
+      'mine.annNew': 'New game, {diff}',
+      'mine.annFlag': 'Flagged row {r}, column {c}',
+      'mine.annUnflag': 'Unflagged row {r}, column {c}',
+      'mine.annLose': 'Hit a mine. Game over',
+      'mine.annWin': 'Cleared in {s} seconds',
+      'mine.annWinRecord': 'Cleared in {s} seconds, new record',
+      'mine.annDiff': 'Difficulty: {diff}',
+      'mine.annFlagOn': 'Flag mode on',
+      'mine.annFlagOff': 'Flag mode off'
+    }
+  });
+
+  function T(key, vars) {
+    return FP.i18n.t(key, vars);
+  }
+
   var DIFFS = {
-    easy: { label: '初级', rows: 9, cols: 9, mines: 10 },
-    medium: { label: '中级', rows: 16, cols: 16, mines: 40 },
-    hard: { label: '高级', rows: 16, cols: 30, mines: 99 }
+    easy: { labelKey: 'mine.easy', rows: 9, cols: 9, mines: 10 },
+    medium: { labelKey: 'mine.medium', rows: 16, cols: 16, mines: 40 },
+    hard: { labelKey: 'mine.hard', rows: 16, cols: 30, mines: 99 }
   };
 
   var FLAG_SVG =
@@ -95,8 +174,7 @@
     var around = neighbors(safeR, safeC);
     around.push({ r: safeR, c: safeC });
 
-    var safeCount = around.length;
-    if (mines > total - safeCount) {
+    if (mines > total - around.length) {
       around = [{ r: safeR, c: safeC }];
     }
     around.forEach(function (p) {
@@ -109,8 +187,6 @@
     }
     shuffle(pool);
     for (var k = 0; k < mines && k < pool.length; k++) {
-      var r = Math.floor(pool[k] / cols);
-      var c = pool[k] % cols;
       board[pool[k]].mine = true;
     }
 
@@ -134,38 +210,38 @@
     var cell = cellAt(r, c);
     var cls = 'ms-cell';
     var content = '';
-    var label = '第 ' + (r + 1) + ' 行第 ' + (c + 1) + ' 列';
+    var label = T('mine.cell', { r: r + 1, c: c + 1 });
     var num = '';
 
     if (state === 'lost' && cell.mine && !cell.flagged) {
       cls += ' is-revealed is-mine';
       if (r === hitR && c === hitC) cls += ' is-hit';
       content = MINE_SVG;
-      label += '，地雷';
+      label += T('mine.cellMine');
     } else if (state === 'lost' && !cell.mine && cell.flagged) {
       cls += ' is-revealed is-wrong is-flag';
       content = FLAG_SVG;
-      label += '，错误标旗';
+      label += T('mine.cellWrong');
     } else if (cell.revealed) {
       cls += ' is-revealed';
       if (cell.mine) {
         cls += ' is-mine';
         content = MINE_SVG;
-        label += '，地雷';
+        label += T('mine.cellMine');
       } else if (cell.adj > 0) {
         cls += ' is-num';
         content = String(cell.adj);
         num = String(cell.adj);
-        label += '，周围 ' + cell.adj + ' 颗雷';
+        label += T('mine.cellAdj', { n: cell.adj });
       } else {
-        label += '，空白';
+        label += T('mine.cellBlank');
       }
     } else if (cell.flagged) {
       cls += ' is-flag';
       content = FLAG_SVG;
-      label += '，已标旗';
+      label += T('mine.cellFlagged');
     } else {
-      label += '，未翻开';
+      label += T('mine.cellHidden');
     }
 
     el.className = cls;
@@ -216,10 +292,17 @@
 
   function updateStats() {
     var best = FP.store.get(bestKey(), null);
-    els.best.textContent = typeof best === 'number' ? best + ' 秒' : '—';
+    els.best.textContent = typeof best === 'number' ? T('mine.bestTimeValue', { s: best }) : '—';
     var safeTotal = rows * cols - mines;
     var percent = safeTotal > 0 ? Math.round((revealedCount / safeTotal) * 100) : 0;
     els.progress.textContent = percent + '%';
+  }
+
+  function updateStatus() {
+    if (state === 'idle') els.statusText.textContent = T('mine.statusIdle');
+    else if (state === 'playing') els.statusText.textContent = T('mine.statusPlaying');
+    else if (state === 'won') els.statusText.textContent = T('mine.statusWon');
+    else els.statusText.textContent = T('mine.statusLost');
   }
 
   function updateDiffButtons() {
@@ -227,6 +310,11 @@
       var btn = els.diffBtns[i];
       btn.setAttribute('aria-pressed', btn.dataset.diff === difficulty ? 'true' : 'false');
     }
+  }
+
+  function updateFlagButton() {
+    els.flagBtn.setAttribute('aria-pressed', flagMode ? 'true' : 'false');
+    els.flagBtn.textContent = flagMode ? T('btn.flagModeOn') : T('btn.flagMode');
   }
 
   /* ------------------------------ 计时 ------------------------------ */
@@ -263,12 +351,13 @@
     hitR = -1;
     hitC = -1;
     cursor = { r: Math.floor(rows / 2), c: Math.floor(cols / 2) };
-    els.statusText.textContent = '点击任意格开始';
+    updateStatus();
     buildDom();
     fitBoard();
     renderAll();
     updateHud();
     updateStats();
+    updateFlagButton();
   }
 
   function floodReveal(r, c) {
@@ -295,12 +384,12 @@
     hitC = c;
     state = 'lost';
     stopTimer();
-    els.statusText.textContent = '踩到雷了';
+    updateStatus();
     renderAll();
     updateHud();
     updateStats();
     FP.sfx.over();
-    FP.announce('踩到雷了，游戏结束');
+    FP.announce(T('mine.annLose'));
   }
 
   function checkWin() {
@@ -315,6 +404,7 @@
         flags += 1;
       }
     }
+    updateStatus();
     renderAll();
     updateHud();
     updateStats();
@@ -325,9 +415,10 @@
       FP.store.set(bestKey(), timerSec);
       updateStats();
     }
-    els.statusText.textContent = '全部排除';
     FP.sfx.win();
-    FP.announce('胜利，用时 ' + timerSec + ' 秒' + (isRecord ? '，新纪录' : ''));
+    FP.announce(
+      T(isRecord ? 'mine.annWinRecord' : 'mine.annWin', { s: timerSec })
+    );
   }
 
   function chord(r, c) {
@@ -374,7 +465,7 @@
       placeMines(r, c);
       state = 'playing';
       startTimer();
-      els.statusText.textContent = '进行中';
+      updateStatus();
       FP.sfx.tap();
     }
 
@@ -399,16 +490,13 @@
     paintCell(r, c);
     updateHud();
     FP.sfx.tap();
-    FP.announce(
-      '第 ' + (r + 1) + ' 行第 ' + (c + 1) + ' 列' + (cell.flagged ? '已标旗' : '取消标旗')
-    );
+    FP.announce(T(cell.flagged ? 'mine.annFlag' : 'mine.annUnflag', { r: r + 1, c: c + 1 }));
   }
 
   function setFlagMode(on) {
     flagMode = !!on;
-    els.flagBtn.setAttribute('aria-pressed', flagMode ? 'true' : 'false');
-    els.flagBtn.textContent = flagMode ? '标旗模式：开' : '标旗模式';
-    FP.announce(flagMode ? '标旗模式已开启' : '标旗模式已关闭');
+    updateFlagButton();
+    FP.announce(T(flagMode ? 'mine.annFlagOn' : 'mine.annFlagOff'));
   }
 
   function focusCell(r, c) {
@@ -499,7 +587,7 @@
   els.restartBtn.addEventListener('click', function () {
     newGame();
     FP.sfx.tap();
-    FP.announce('新的一局，' + DIFFS[difficulty].label);
+    FP.announce(T('mine.annNew', { diff: T(DIFFS[difficulty].labelKey) }));
   });
 
   els.flagBtn.addEventListener('click', function () {
@@ -516,13 +604,20 @@
       updateDiffButtons();
       newGame();
       FP.sfx.tap();
-      FP.announce('难度：' + DIFFS[difficulty].label);
+      FP.announce(T('mine.annDiff', { diff: T(DIFFS[difficulty].labelKey) }));
     });
   }
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && state === 'playing') stopTimer();
     else if (!document.hidden && state === 'playing' && timerId === null) startTimer();
+  });
+
+  window.addEventListener('frontplay:langchange', function () {
+    renderAll();
+    updateStatus();
+    updateStats();
+    updateFlagButton();
   });
 
   window.addEventListener('resize', fitBoard);

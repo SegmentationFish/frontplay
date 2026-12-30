@@ -1,6 +1,6 @@
 /* ==========================================================================
    贪吃蛇
-   20 × 20 网格，方向队列防反向，逐级提速，最高分持久化
+   20 × 20 网格，撞墙从另一侧穿出，撞到自己结束；方向队列防反向，逐级提速
    ========================================================================== */
 (function () {
   'use strict';
@@ -12,6 +12,75 @@
   var BASE_STEP = 150;
   var MIN_STEP = 70;
   var POINTS = 10;
+
+  FP.i18n.register({
+    zh: {
+      'snake.pageTitle': '贪吃蛇 · FrontPlay',
+      'snake.title': '贪吃蛇',
+      'snake.tagline': '吃掉果实，可穿墙，别咬到自己。',
+      'snake.skip': '跳到游戏',
+      'snake.over': '得分 {score}，最佳 {best}。',
+      'snake.overRecord': '得分 {score}，新纪录。',
+      'snake.winKicker': '棋盘已满',
+      'snake.winTitle': '全部吃完',
+      'snake.winText': '得分 {score}，新纪录。',
+      'snake.canvas': '贪吃蛇棋盘，分数 {score}，长度 {length}',
+      'snake.up': '向上',
+      'snake.down': '向下',
+      'snake.left': '向左',
+      'snake.right': '向右',
+      'snake.helpTurn': '转向',
+      'snake.helpPause': '暂停或继续',
+      'snake.helpRestart': '重新开始',
+      'snake.helpWrap': '撞墙会从另一侧穿出',
+      'snake.keysArrows': '方向键',
+      'snake.keySpace': '空格',
+      'snake.annStart': '开始',
+      'snake.annPaused': '已暂停',
+      'snake.annResumed': '继续',
+      'snake.annRestart': '重新开始',
+      'snake.annScore': '得分 {score}',
+      'snake.annLevel': '得分 {score}，等级 {level}',
+      'snake.annOver': '游戏结束，得分 {score}',
+      'snake.annOverRecord': '游戏结束，得分 {score}，新纪录',
+      'snake.annWin': '全部吃完，得分 {score}'
+    },
+    en: {
+      'snake.pageTitle': 'Snake · FrontPlay',
+      'snake.title': 'Snake',
+      'snake.tagline': 'Eat, grow, and wrap around the walls.',
+      'snake.skip': 'Skip to game',
+      'snake.over': 'Score {score}, best {best}.',
+      'snake.overRecord': 'Score {score}, new best.',
+      'snake.winKicker': 'Board full',
+      'snake.winTitle': 'All clear',
+      'snake.winText': 'Score {score}, new best.',
+      'snake.canvas': 'Snake board, score {score}, length {length}',
+      'snake.up': 'Up',
+      'snake.down': 'Down',
+      'snake.left': 'Left',
+      'snake.right': 'Right',
+      'snake.helpTurn': 'Turn',
+      'snake.helpPause': 'Pause or resume',
+      'snake.helpRestart': 'Restart',
+      'snake.helpWrap': 'Edges wrap around',
+      'snake.keysArrows': 'Arrows',
+      'snake.keySpace': 'Space',
+      'snake.annStart': 'Start',
+      'snake.annPaused': 'Paused',
+      'snake.annResumed': 'Resumed',
+      'snake.annRestart': 'Restart',
+      'snake.annScore': 'Score {score}',
+      'snake.annLevel': 'Score {score}, level {level}',
+      'snake.annOver': 'Game over, score {score}',
+      'snake.annOverRecord': 'Game over, score {score}, new best',
+      'snake.annWin': 'All clear, score {score}'
+    }
+  });
+
+  function T(key, vars) {
+    return FP.i18n.t(key, vars);
+  }
 
   var canvas = document.getElementById('board');
   var wrap = document.getElementById('board-wrap');
@@ -170,44 +239,45 @@
     }
     overlay.hidden = false;
     if (kind === 'idle') {
-      overlayKicker.textContent = '准备开始';
-      overlayTitle.textContent = '贪吃蛇';
-      overlayText.textContent = '点击「开始游戏」，或按空格键。';
+      overlayKicker.textContent = T('overlay.ready');
+      overlayTitle.textContent = T('snake.title');
+      overlayText.textContent = T('overlay.startHint');
     } else if (kind === 'paused') {
-      overlayKicker.textContent = '已暂停';
-      overlayTitle.textContent = '暂停中';
-      overlayText.textContent = '当前分数 ' + score + '。';
+      overlayKicker.textContent = T('overlay.pausedKicker');
+      overlayTitle.textContent = T('overlay.pausedTitle');
+      overlayText.textContent = T('overlay.pausedText', { score: score });
     } else if (kind === 'over') {
-      overlayKicker.textContent = '本局结束';
-      overlayTitle.textContent = '游戏结束';
+      overlayKicker.textContent = T('overlay.overKicker');
+      overlayTitle.textContent = T('overlay.overTitle');
       overlayText.textContent = newRecord
-        ? '得分 ' + score + '，新纪录。'
-        : '得分 ' + score + '，最佳 ' + best + '。';
+        ? T('snake.overRecord', { score: score })
+        : T('snake.over', { score: score, best: best });
     }
   }
 
   function syncControls() {
     if (state === 'idle') {
-      primaryBtn.textContent = '开始游戏';
+      primaryBtn.textContent = T('btn.start');
+      restartBtn.textContent = T('btn.restart');
       restartBtn.disabled = true;
       setOverlay('idle');
     } else if (state === 'running') {
-      primaryBtn.textContent = '暂停';
+      primaryBtn.textContent = T('btn.pause');
+      restartBtn.textContent = T('btn.restart');
       restartBtn.disabled = false;
       setOverlay(null);
     } else if (state === 'paused') {
-      primaryBtn.textContent = '继续';
+      primaryBtn.textContent = T('btn.resume');
+      restartBtn.textContent = T('btn.restart');
       restartBtn.disabled = false;
       setOverlay('paused');
     } else {
-      primaryBtn.textContent = '再来一局';
+      primaryBtn.textContent = T('btn.again');
+      restartBtn.textContent = T('btn.restart');
       restartBtn.disabled = false;
       setOverlay('over');
     }
-    canvas.setAttribute(
-      'aria-label',
-      '贪吃蛇棋盘，分数 ' + score + '，长度 ' + snake.length
-    );
+    canvas.setAttribute('aria-label', T('snake.canvas', { score: score, length: snake.length }));
   }
 
   function clearTimer() {
@@ -263,7 +333,7 @@
     syncControls();
     startTimer();
     FP.sfx.tap();
-    FP.announce('开始');
+    FP.announce(T('snake.annStart'));
   }
 
   function pause() {
@@ -271,7 +341,7 @@
     state = 'paused';
     clearTimer();
     syncControls();
-    FP.announce('已暂停');
+    FP.announce(T('snake.annPaused'));
   }
 
   function resume() {
@@ -280,7 +350,7 @@
     syncControls();
     startTimer();
     FP.sfx.tap();
-    FP.announce('继续');
+    FP.announce(T('snake.annResumed'));
   }
 
   function restart() {
@@ -290,7 +360,7 @@
     syncControls();
     startTimer();
     FP.sfx.tap();
-    FP.announce('重新开始');
+    FP.announce(T('snake.annRestart'));
   }
 
   function gameOver(win) {
@@ -299,14 +369,16 @@
     updateStats(false);
     syncControls();
     if (win) {
-      overlayKicker.textContent = '棋盘已满';
-      overlayTitle.textContent = '全部吃完';
-      overlayText.textContent = '得分 ' + score + '，新纪录。';
+      overlayKicker.textContent = T('snake.winKicker');
+      overlayTitle.textContent = T('snake.winTitle');
+      overlayText.textContent = T('snake.winText', { score: score });
       FP.sfx.win();
-      FP.announce('全部吃完，得分 ' + score);
+      FP.announce(T('snake.annWin', { score: score }));
     } else {
       FP.sfx.over();
-      FP.announce('游戏结束，得分 ' + score + (newRecord ? '，新纪录' : ''));
+      FP.announce(
+        newRecord ? T('snake.annOverRecord', { score: score }) : T('snake.annOver', { score: score })
+      );
     }
   }
 
@@ -318,12 +390,11 @@
       if (next.x !== -dir.x || next.y !== -dir.y) dir = next;
     }
 
-    var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
-    if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
-      gameOver(false);
-      return;
-    }
+    /* 穿墙：越过边界后从另一侧出现 */
+    var head = {
+      x: (snake[0].x + dir.x + COLS) % COLS,
+      y: (snake[0].y + dir.y + ROWS) % ROWS
+    };
 
     var willGrow = food && head.x === food.x && head.y === food.y;
     var limit = willGrow ? snake.length : snake.length - 1;
@@ -349,7 +420,9 @@
       placeFood();
       updateStats(true);
       startTimer();
-      if (eaten % 5 === 0) FP.announce('得分 ' + score + '，等级 ' + (1 + Math.floor(eaten / 5)));
+      if (eaten % 5 === 0) {
+        FP.announce(T('snake.annLevel', { score: score, level: 1 + Math.floor(eaten / 5) }));
+      }
       if (!food) {
         draw();
         gameOver(true);
@@ -451,6 +524,10 @@
   });
 
   window.addEventListener('frontplay:themechange', draw);
+  window.addEventListener('frontplay:langchange', function () {
+    syncControls();
+  });
+
   if (window.ResizeObserver) {
     new ResizeObserver(resize).observe(wrap);
   } else {

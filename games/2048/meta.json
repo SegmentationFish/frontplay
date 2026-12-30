@@ -1,12 +1,17 @@
 {
   "slug": "2048",
   "title": "2048",
+  "titleEn": "2048",
   "tagline": "滑动合并，凑出 2048。",
+  "taglineEn": "Slide, merge, reach 2048.",
   "category": "益智",
+  "categoryEn": "Puzzle",
   "difficulty": "轻松",
+  "difficultyEn": "Easy",
   "tags": ["数字", "合并"],
+  "tagsEn": ["Numbers", "Merge"],
   "icon": "2048",
   "added": "2026-12-30",
   "version": "1.0.0",
-  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+  "best": { "mode": "high", "prefix": "最高", "unit": "分", "prefixEn": "Best", "unitEn": "pts" }
 }

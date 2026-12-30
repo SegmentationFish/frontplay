@@ -10,6 +10,63 @@
   var W = 480;
   var H = 600;
 
+  FP.i18n.register({
+    zh: {
+      'breakout.pageTitle': '打砖块 · FrontPlay',
+      'breakout.title': '打砖块',
+      'breakout.tagline': '击碎砖块，别让球落地。',
+      'breakout.skip': '跳到游戏',
+      'breakout.note': '移动鼠标、拖动手指或按 ← → 控制挡板。',
+      'breakout.levelKicker': '第 {level} 关完成',
+      'breakout.levelTitle': '全部击碎',
+      'breakout.levelText': '得分 {score}，准备下一关。',
+      'breakout.overText': '得分 {score}，最佳 {best}。',
+      'breakout.canvas': '打砖块棋盘，第 {level} 关，分数 {score}，剩余 {lives} 条命',
+      'breakout.helpMove': '移动挡板',
+      'breakout.helpDrag': '拖动',
+      'breakout.helpPause': '暂停或继续',
+      'breakout.helpRestart': '重新开始',
+      'breakout.keySpace': '空格',
+      'breakout.annStart': '开始',
+      'breakout.annPaused': '已暂停',
+      'breakout.annResumed': '继续',
+      'breakout.annRestart': '重新开始',
+      'breakout.annLevel': '第 {level} 关',
+      'breakout.annLose': '失球，剩余 {lives} 条命',
+      'breakout.annOver': '游戏结束，得分 {score}',
+      'breakout.annClear': '第 {level} 关完成，得分 {score}'
+    },
+    en: {
+      'breakout.pageTitle': 'Breakout · FrontPlay',
+      'breakout.title': 'Breakout',
+      'breakout.tagline': 'Break every brick, keep the ball alive.',
+      'breakout.skip': 'Skip to game',
+      'breakout.note': 'Move the mouse, drag, or press ← → to steer.',
+      'breakout.levelKicker': 'Level {level} clear',
+      'breakout.levelTitle': 'All cleared',
+      'breakout.levelText': 'Score {score}. Next level ready.',
+      'breakout.overText': 'Score {score}, best {best}.',
+      'breakout.canvas': 'Breakout board, level {level}, score {score}, {lives} lives left',
+      'breakout.helpMove': 'Move paddle',
+      'breakout.helpDrag': 'Drag',
+      'breakout.helpPause': 'Pause or resume',
+      'breakout.helpRestart': 'Restart',
+      'breakout.keySpace': 'Space',
+      'breakout.annStart': 'Start',
+      'breakout.annPaused': 'Paused',
+      'breakout.annResumed': 'Resumed',
+      'breakout.annRestart': 'Restart',
+      'breakout.annLevel': 'Level {level}',
+      'breakout.annLose': 'Ball lost, {lives} lives left',
+      'breakout.annOver': 'Game over, score {score}',
+      'breakout.annClear': 'Level {level} clear, score {score}'
+    }
+  });
+
+  function T(key, vars) {
+    return FP.i18n.t(key, vars);
+  }
+
   var LAYOUTS = [
     [
       '########',
@@ -135,7 +192,7 @@
 
   function resetBall() {
     var speed = baseSpeed();
-    var angle = (Math.random() * 0.5 - 0.25);
+    var angle = Math.random() * 0.5 - 0.25;
     paddle.x = clamp(paddle.x, 0, W - PADDLE.w);
     ball.x = paddle.x + PADDLE.w / 2;
     ball.y = PADDLE.y - BALL_R - 2;
@@ -162,13 +219,11 @@
     ctx.fillStyle = palette.board;
     ctx.fillRect(0, 0, W, H);
 
-    /* 顶部细线，标记砖块区上沿 */
     ctx.fillStyle = palette.line;
     ctx.globalAlpha = 0.5;
     ctx.fillRect(0, 40, W, 1);
     ctx.globalAlpha = 1;
 
-    /* 砖块 */
     for (var i = 0; i < bricks.length; i++) {
       var b = bricks[i];
       if (!b.alive) continue;
@@ -183,12 +238,10 @@
       ctx.restore();
     }
 
-    /* 挡板 */
     ctx.fillStyle = palette.ink;
     roundRect(ctx, paddle.x, PADDLE.y, PADDLE.w, PADDLE.h, PADDLE.h / 2);
     ctx.fill();
 
-    /* 球 */
     ctx.fillStyle = palette.ball;
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2);
@@ -210,7 +263,7 @@
     levelEl.textContent = String(level);
     canvas.setAttribute(
       'aria-label',
-      '打砖块棋盘，第 ' + level + ' 关，分数 ' + score + '，剩余 ' + Math.max(0, lives) + ' 条命'
+      T('breakout.canvas', { level: level, score: score, lives: Math.max(0, lives) })
     );
   }
 
@@ -221,43 +274,43 @@
     }
     overlay.hidden = false;
     if (kind === 'idle') {
-      overlayKicker.textContent = '准备开始';
-      overlayTitle.textContent = '打砖块';
-      overlayText.textContent = '点击「开始游戏」，或按空格键。';
+      overlayKicker.textContent = T('overlay.ready');
+      overlayTitle.textContent = T('breakout.title');
+      overlayText.textContent = T('overlay.startHint');
     } else if (kind === 'paused') {
-      overlayKicker.textContent = '已暂停';
-      overlayTitle.textContent = '暂停中';
-      overlayText.textContent = '当前分数 ' + score + '。';
+      overlayKicker.textContent = T('overlay.pausedKicker');
+      overlayTitle.textContent = T('overlay.pausedTitle');
+      overlayText.textContent = T('overlay.pausedText', { score: score });
     } else if (kind === 'levelclear') {
-      overlayKicker.textContent = '第 ' + level + ' 关完成';
-      overlayTitle.textContent = '全部击碎';
-      overlayText.textContent = '得分 ' + score + '，准备下一关。';
+      overlayKicker.textContent = T('breakout.levelKicker', { level: level });
+      overlayTitle.textContent = T('breakout.levelTitle');
+      overlayText.textContent = T('breakout.levelText', { score: score });
     } else {
-      overlayKicker.textContent = '本局结束';
-      overlayTitle.textContent = '游戏结束';
-      overlayText.textContent = '得分 ' + score + '，最佳 ' + best + '。';
+      overlayKicker.textContent = T('overlay.overKicker');
+      overlayTitle.textContent = T('overlay.overTitle');
+      overlayText.textContent = T('breakout.overText', { score: score, best: best });
     }
   }
 
   function syncControls() {
     if (state === 'idle') {
-      primaryBtn.textContent = '开始游戏';
+      primaryBtn.textContent = T('btn.start');
       restartBtn.disabled = true;
       setOverlay('idle');
     } else if (state === 'running') {
-      primaryBtn.textContent = '暂停';
+      primaryBtn.textContent = T('btn.pause');
       restartBtn.disabled = false;
       setOverlay(null);
     } else if (state === 'paused') {
-      primaryBtn.textContent = '继续';
+      primaryBtn.textContent = T('btn.resume');
       restartBtn.disabled = false;
       setOverlay('paused');
     } else if (state === 'levelclear') {
-      primaryBtn.textContent = '下一关';
+      primaryBtn.textContent = T('btn.next');
       restartBtn.disabled = false;
       setOverlay('levelclear');
     } else {
-      primaryBtn.textContent = '再来一局';
+      primaryBtn.textContent = T('btn.again');
       restartBtn.disabled = false;
       setOverlay('over');
     }
@@ -292,14 +345,14 @@
     state = 'running';
     syncControls();
     FP.sfx.tap();
-    FP.announce('开始');
+    FP.announce(T('breakout.annStart'));
   }
 
   function pause() {
     if (state !== 'running') return;
     state = 'paused';
     syncControls();
-    FP.announce('已暂停');
+    FP.announce(T('breakout.annPaused'));
   }
 
   function resume() {
@@ -307,7 +360,7 @@
     state = 'running';
     syncControls();
     FP.sfx.tap();
-    FP.announce('继续');
+    FP.announce(T('breakout.annResumed'));
   }
 
   function restart() {
@@ -315,7 +368,7 @@
     state = 'running';
     syncControls();
     FP.sfx.tap();
-    FP.announce('重新开始');
+    FP.announce(T('breakout.annRestart'));
   }
 
   function nextLevel() {
@@ -325,7 +378,7 @@
     state = 'running';
     syncControls();
     FP.sfx.tap();
-    FP.announce('第 ' + level + ' 关');
+    FP.announce(T('breakout.annLevel', { level: level }));
   }
 
   function loseLife() {
@@ -335,19 +388,19 @@
       state = 'over';
       syncControls();
       FP.sfx.over();
-      FP.announce('游戏结束，得分 ' + score);
+      FP.announce(T('breakout.annOver', { score: score }));
       return;
     }
     FP.sfx.over();
     resetBall();
-    FP.announce('失球，剩余 ' + lives + ' 条命');
+    FP.announce(T('breakout.annLose', { lives: lives }));
   }
 
   function levelClear() {
     state = 'levelclear';
     syncControls();
     FP.sfx.win();
-    FP.announce('第 ' + level + ' 关完成，得分 ' + score);
+    FP.announce(T('breakout.annClear', { level: level, score: score }));
   }
 
   /* ------------------------------ 更新 ------------------------------ */
@@ -359,7 +412,6 @@
     ball.x += ball.vx * dt;
     ball.y += ball.vy * dt;
 
-    /* 左右与顶部墙壁 */
     if (ball.x - BALL_R < 0) {
       ball.x = BALL_R;
       ball.vx = Math.abs(ball.vx);
@@ -375,7 +427,6 @@
       FP.sfx.move();
     }
 
-    /* 挡板 */
     if (
       ball.vy > 0 &&
       ball.y + BALL_R >= PADDLE.y &&
@@ -392,7 +443,6 @@
       FP.sfx.move();
     }
 
-    /* 砖块 */
     for (var i = 0; i < bricks.length; i++) {
       var b = bricks[i];
       if (!b.alive) continue;
@@ -417,13 +467,11 @@
       break;
     }
 
-    /* 失球 */
     if (ball.y - BALL_R > H) {
       loseLife();
       return;
     }
 
-    /* 过关 */
     if (bricksLeft <= 0) {
       levelClear();
     }
@@ -535,6 +583,10 @@
   window.addEventListener('frontplay:themechange', function () {
     refreshPalette();
     draw();
+  });
+
+  window.addEventListener('frontplay:langchange', function () {
+    syncControls();
   });
 
   if (window.ResizeObserver) {

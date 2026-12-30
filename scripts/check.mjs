@@ -59,7 +59,7 @@ if (!existsSync(manifestFile)) {
       if (!listed.has(name)) errors.push(`games/${name}: 未出现在 manifest.json 中`);
     }
     for (const game of manifest.games || []) {
-      for (const key of ['slug', 'title', 'tagline', 'category', 'icon', 'path']) {
+      for (const key of ['slug', 'title', 'titleEn', 'tagline', 'taglineEn', 'category', 'categoryEn', 'icon', 'path']) {
         if (!game[key]) errors.push(`manifest.json: 条目 ${game.slug || '?'} 缺少 ${key}`);
       }
       if (game.path && !existsSync(path.join(root, game.path, 'index.html'))) {

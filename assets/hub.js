@@ -1,11 +1,83 @@
 /* ==========================================================================
    FrontPlay 合集主页逻辑
-   运行时读取 games/manifest.json，动态渲染、筛选、排序游戏卡片
+   运行时读取 games/manifest.json，动态渲染、筛选、排序游戏卡片；支持中英双语
    ========================================================================== */
 (function () {
   'use strict';
 
+  var FP = window.FrontPlay;
   var MANIFEST_URL = 'games/manifest.json';
+
+  FP.i18n.register({
+    zh: {
+      'hub.pageTitle': 'FrontPlay · 浏览器小游戏合集',
+      'hub.skip': '跳到游戏列表',
+      'hub.addGame': '新增游戏',
+      'hub.title': '浏览器小游戏合集',
+      'hub.lead': '无需安装，离线可玩。',
+      'hub.statGames': '游戏',
+      'hub.statCats': '分类',
+      'hub.statUpdated': '最近更新',
+      'hub.listTitle': '游戏列表',
+      'hub.search': '搜索',
+      'hub.searchPlaceholder': '名称或标签',
+      'hub.sort': '排序',
+      'hub.sortNewest': '最近更新',
+      'hub.sortName': '按名称',
+      'hub.all': '全部',
+      'hub.countAll': '共 {n} 款',
+      'hub.countFiltered': '{shown} / {total} 款',
+      'hub.cardGo': '开始',
+      'hub.emptyTitle': '没有匹配的游戏',
+      'hub.emptyText': '换个关键词，或清除当前筛选。',
+      'hub.clear': '清除筛选',
+      'hub.errorTitle': '无法读取游戏清单',
+      'hub.errorText': '请通过 HTTP 服务访问本页面，例如 <code>python -m http.server 8080</code>。',
+      'hub.retry': '重试',
+      'hub.footTitle': '新增游戏',
+      'hub.footStep1': '在 <code>games/</code> 下新建文件夹，放入 <code>index.html</code> 与 <code>meta.json</code>。',
+      'hub.footStep2': '运行 <code>npm run manifest</code>，提交并推送。',
+      'hub.footMeta': '游戏清单由 <code>games/manifest.json</code> 动态读取，主页无需改动。'
+    },
+    en: {
+      'hub.pageTitle': 'FrontPlay · Browser Mini Games',
+      'hub.skip': 'Skip to games',
+      'hub.addGame': 'Add a game',
+      'hub.title': 'Browser mini games',
+      'hub.lead': 'No install. Plays offline.',
+      'hub.statGames': 'Games',
+      'hub.statCats': 'Categories',
+      'hub.statUpdated': 'Updated',
+      'hub.listTitle': 'Games',
+      'hub.search': 'Search',
+      'hub.searchPlaceholder': 'Name or tag',
+      'hub.sort': 'Sort',
+      'hub.sortNewest': 'Recently added',
+      'hub.sortName': 'Name',
+      'hub.all': 'All',
+      'hub.countAll': '{n} games',
+      'hub.countFiltered': '{shown} of {total}',
+      'hub.cardGo': 'Play',
+      'hub.emptyTitle': 'No matching games',
+      'hub.emptyText': 'Try another keyword or clear the filters.',
+      'hub.clear': 'Clear filters',
+      'hub.errorTitle': 'Cannot load the game list',
+      'hub.errorText': 'Serve this page over HTTP, e.g. <code>python -m http.server 8080</code>.',
+      'hub.retry': 'Retry',
+      'hub.footTitle': 'Add a game',
+      'hub.footStep1': 'Create a folder under <code>games/</code> with <code>index.html</code> and <code>meta.json</code>.',
+      'hub.footStep2': 'Run <code>npm run manifest</code>, commit and push.',
+      'hub.footMeta': 'The hub reads <code>games/manifest.json</code> at runtime; nothing here needs editing.'
+    }
+  });
+
+  function T(key, vars) {
+    return FP.i18n.t(key, vars);
+  }
+
+  function isEn() {
+    return FP.i18n.lang() === 'en';
+  }
 
   /* 卡片缩略图（按 meta.icon 取用），颜色全部引用设计令牌 */
   var ART = {
@@ -62,6 +134,17 @@
       '<rect x="82" y="10" width="18" height="18" rx="4" fill="var(--accent)"/>' +
       '<path d="M91 14v9" stroke="var(--on-accent)" stroke-width="2" stroke-linecap="round"/>' +
       '<path d="M91 14l5 2.5-5 2.5z" fill="var(--on-accent)"/>' +
+      '</svg>',
+    jump:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<polygon points="24,62 50,49 76,62 50,75" fill="var(--tone-3)"/>' +
+      '<polygon points="24,62 50,75 50,85 24,72" fill="var(--tone-3)" opacity=".72"/>' +
+      '<polygon points="76,62 50,75 50,85 76,72" fill="var(--tone-3)" opacity=".5"/>' +
+      '<polygon points="68,36 96,22 124,36 96,50" fill="var(--tone-1)"/>' +
+      '<polygon points="68,36 96,50 96,60 68,46" fill="var(--tone-1)" opacity=".72"/>' +
+      '<polygon points="124,36 96,50 96,60 124,46" fill="var(--tone-1)" opacity=".5"/>' +
+      '<rect x="45" y="43" width="10" height="17" rx="5" fill="var(--accent)"/>' +
+      '<circle cx="50" cy="40" r="6" fill="var(--accent)"/>' +
       '</svg>'
   };
 
@@ -95,7 +178,12 @@
   }
 
   function formatNumber(value) {
-    return Number(value || 0).toLocaleString('zh-CN');
+    return Number(value || 0).toLocaleString('en-US');
+  }
+
+  function pick(game, field) {
+    if (isEn()) return game[field + 'En'] || game[field];
+    return game[field];
   }
 
   function normalize(raw) {
@@ -104,10 +192,15 @@
     return {
       slug: String(raw.slug),
       title: String(raw.title),
+      titleEn: raw.titleEn ? String(raw.titleEn) : String(raw.title),
       tagline: raw.tagline ? String(raw.tagline) : '',
+      taglineEn: raw.taglineEn ? String(raw.taglineEn) : raw.tagline ? String(raw.tagline) : '',
       category: raw.category ? String(raw.category) : '其他',
+      categoryEn: raw.categoryEn ? String(raw.categoryEn) : raw.category ? String(raw.category) : 'Other',
       difficulty: raw.difficulty ? String(raw.difficulty) : '',
+      difficultyEn: raw.difficultyEn ? String(raw.difficultyEn) : raw.difficulty ? String(raw.difficulty) : '',
       tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [],
+      tagsEn: Array.isArray(raw.tagsEn) ? raw.tagsEn.map(String) : [],
       icon: raw.icon ? String(raw.icon) : '',
       added: raw.added ? String(raw.added) : '',
       path: raw.path ? String(raw.path) : 'games/' + String(raw.slug) + '/',
@@ -123,19 +216,39 @@
     return seen;
   }
 
+  function categoryLabel(cat) {
+    for (var i = 0; i < state.games.length; i++) {
+      if (state.games[i].category === cat) return pick(state.games[i], 'category');
+    }
+    return cat;
+  }
+
   function filtered() {
     var query = state.q.trim().toLowerCase();
     var list = state.games.filter(function (game) {
       if (state.cat && game.category !== state.cat) return false;
       if (!query) return true;
-      var haystack = [game.title, game.tagline, game.category, game.tags.join(' ')]
+      var haystack = [
+        game.title,
+        game.titleEn,
+        game.tagline,
+        game.taglineEn,
+        game.category,
+        game.categoryEn,
+        game.tags.join(' '),
+        game.tagsEn.join(' ')
+      ]
         .join(' ')
         .toLowerCase();
       return haystack.indexOf(query) !== -1;
     });
     list.sort(function (a, b) {
-      if (state.sort === 'name') return a.title.localeCompare(b.title, 'zh-Hans-CN');
-      return (b.added || '').localeCompare(a.added || '') || a.title.localeCompare(b.title, 'zh-Hans-CN');
+      if (state.sort === 'name') {
+        var an = pick(a, 'title');
+        var bn = pick(b, 'title');
+        return an.localeCompare(bn, isEn() ? 'en' : 'zh-Hans-CN');
+      }
+      return (b.added || '').localeCompare(a.added || '') || pick(a, 'title').localeCompare(pick(b, 'title'), 'zh-Hans-CN');
     });
     return list;
   }
@@ -162,10 +275,11 @@
     var api = window.FrontPlay;
     var value = api && api.best ? api.best.get(game.slug, null) : null;
     if (typeof value !== 'number' || !isFinite(value)) return '';
-    var prefix = game.best.prefix || '最佳';
-    var unit = game.best.unit || '';
+    var en = isEn();
+    var prefix = en ? game.best.prefixEn || game.best.prefix : game.best.prefix || '';
+    var unit = en ? game.best.unitEn || game.best.unit : game.best.unit || '';
     var text = game.best.mode === 'low' ? String(value) : formatNumber(value);
-    return prefix + ' ' + text + (unit ? ' ' + unit : '');
+    return (prefix ? prefix + ' ' : '') + text + (unit ? ' ' + unit : '');
   }
 
   function cardHtml(game) {
@@ -176,14 +290,14 @@
       '<div class="card-art" aria-hidden="true">' + art + '</div>' +
       '<div class="card-body">' +
       '<div class="card-top">' +
-      '<span class="tag tag-accent">' + esc(game.category) + '</span>' +
+      '<span class="tag tag-accent">' + esc(pick(game, 'category')) + '</span>' +
       (best ? '<span class="card-best">' + esc(best) + '</span>' : '') +
       '</div>' +
-      '<h3 class="card-title">' + esc(game.title) + '</h3>' +
-      (game.tagline ? '<p class="card-desc">' + esc(game.tagline) + '</p>' : '') +
+      '<h3 class="card-title">' + esc(pick(game, 'title')) + '</h3>' +
+      (pick(game, 'tagline') ? '<p class="card-desc">' + esc(pick(game, 'tagline')) + '</p>' : '') +
       '<div class="card-foot">' +
-      '<span>' + esc(game.difficulty || '') + '</span>' +
-      '<span class="card-go">开始' + ARROW_ICON + '</span>' +
+      '<span>' + esc(pick(game, 'difficulty') || '') + '</span>' +
+      '<span class="card-go">' + esc(T('hub.cardGo')) + ARROW_ICON + '</span>' +
       '</div>' +
       '</div></a>'
     );
@@ -194,7 +308,7 @@
     var total = state.games.length;
     var html =
       '<button class="chip" type="button" data-cat="" aria-pressed="' + (state.cat === '' ? 'true' : 'false') + '">' +
-      '全部<span class="chip-count">' + total + '</span></button>';
+      esc(T('hub.all')) + '<span class="chip-count">' + total + '</span></button>';
     cats.forEach(function (cat) {
       var count = state.games.filter(function (game) {
         return game.category === cat;
@@ -202,7 +316,7 @@
       html +=
         '<button class="chip" type="button" data-cat="' + esc(cat) + '" aria-pressed="' +
         (state.cat === cat ? 'true' : 'false') + '">' +
-        esc(cat) + '<span class="chip-count">' + count + '</span></button>';
+        esc(categoryLabel(cat)) + '<span class="chip-count">' + count + '</span></button>';
     });
     els.filters.innerHTML = html;
   }
@@ -224,17 +338,16 @@
     }
     els.state.hidden = false;
     if (kind === 'empty') {
-      els.stateTitle.textContent = '没有匹配的游戏';
-      els.stateText.textContent = '换个关键词，或清除当前筛选。';
+      els.stateTitle.textContent = T('hub.emptyTitle');
+      els.stateText.textContent = T('hub.emptyText');
       els.stateAction.hidden = false;
-      els.stateAction.textContent = '清除筛选';
+      els.stateAction.textContent = T('hub.clear');
       els.stateAction.dataset.stateAction = 'clear';
     } else {
-      els.stateTitle.textContent = '无法读取游戏清单';
-      els.stateText.innerHTML =
-        '请通过 HTTP 服务访问本页面，例如 <code>python -m http.server 8080</code>。';
+      els.stateTitle.textContent = T('hub.errorTitle');
+      els.stateText.innerHTML = T('hub.errorText');
       els.stateAction.hidden = false;
-      els.stateAction.textContent = '重试';
+      els.stateAction.textContent = T('hub.retry');
       els.stateAction.dataset.stateAction = 'retry';
     }
   }
@@ -245,7 +358,9 @@
     var total = state.games.length;
 
     els.resultCount.textContent =
-      list.length === total ? '共 ' + total + ' 款' : list.length + ' / ' + total + ' 款';
+      list.length === total
+        ? T('hub.countAll', { n: total })
+        : T('hub.countFiltered', { shown: list.length, total: total });
 
     if (!list.length) {
       els.grid.innerHTML = '';
@@ -358,7 +473,9 @@
       writeUrl();
       renderFilters();
       render();
-      var again = els.filters.querySelector('[data-cat="' + (window.CSS && CSS.escape ? CSS.escape(state.cat) : state.cat) + '"]');
+      var again = els.filters.querySelector(
+        '[data-cat="' + (window.CSS && CSS.escape ? CSS.escape(state.cat) : state.cat) + '"]'
+      );
       if (again) again.focus();
     });
 
@@ -367,6 +484,14 @@
         clearFilters();
       } else {
         load();
+      }
+    });
+
+    window.addEventListener('frontplay:langchange', function () {
+      if (state.status === 'ready') {
+        renderAll();
+      } else if (state.status === 'error') {
+        showState('error');
       }
     });
   }

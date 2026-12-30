@@ -1,16 +1,24 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-30T12:54:07.795Z",
+  "generatedAt": "2026-12-30T13:12:32.096Z",
   "games": [
     {
       "slug": "2048",
       "title": "2048",
+      "titleEn": "2048",
       "tagline": "滑动合并，凑出 2048。",
+      "taglineEn": "Slide, merge, reach 2048.",
       "category": "益智",
+      "categoryEn": "Puzzle",
       "difficulty": "轻松",
+      "difficultyEn": "Easy",
       "tags": [
         "数字",
         "合并"
+      ],
+      "tagsEn": [
+        "Numbers",
+        "Merge"
       ],
       "icon": "2048",
       "added": "2026-12-30",
@@ -18,19 +26,29 @@
       "best": {
         "mode": "high",
         "prefix": "最高",
-        "unit": "分"
+        "unit": "分",
+        "prefixEn": "Best",
+        "unitEn": "pts"
       },
       "path": "games/2048/"
     },
     {
       "slug": "breakout",
       "title": "打砖块",
+      "titleEn": "Breakout",
       "tagline": "击碎砖块，别让球落地。",
+      "taglineEn": "Break every brick, keep the ball alive.",
       "category": "街机",
+      "categoryEn": "Arcade",
       "difficulty": "轻松",
+      "difficultyEn": "Easy",
       "tags": [
         "反应",
         "经典"
+      ],
+      "tagsEn": [
+        "Reflex",
+        "Classic"
       ],
       "icon": "breakout",
       "added": "2026-12-30",
@@ -38,34 +56,52 @@
       "best": {
         "mode": "high",
         "prefix": "最高",
-        "unit": "分"
+        "unit": "分",
+        "prefixEn": "Best",
+        "unitEn": "pts"
       },
       "path": "games/breakout/"
     },
     {
       "slug": "water-sort",
       "title": "倒水",
+      "titleEn": "Water Sort",
       "tagline": "把同色液体倒进同一只瓶子。",
+      "taglineEn": "Pour matching colors into one bottle.",
       "category": "益智",
+      "categoryEn": "Puzzle",
       "difficulty": "轻松",
+      "difficultyEn": "Easy",
       "tags": [
         "逻辑",
-        "休闲"
+        "3D"
+      ],
+      "tagsEn": [
+        "Logic",
+        "3D"
       ],
       "icon": "water-sort",
       "added": "2026-12-30",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "path": "games/water-sort/"
     },
     {
       "slug": "tetris",
       "title": "俄罗斯方块",
+      "titleEn": "Tetris",
       "tagline": "消除整行，坚持得更久。",
+      "taglineEn": "Clear lines and keep going.",
       "category": "益智",
+      "categoryEn": "Puzzle",
       "difficulty": "进阶",
+      "difficultyEn": "Medium",
       "tags": [
         "策略",
         "经典"
+      ],
+      "tagsEn": [
+        "Strategy",
+        "Classic"
       ],
       "icon": "tetris",
       "added": "2026-12-30",
@@ -73,19 +109,29 @@
       "best": {
         "mode": "high",
         "prefix": "最高",
-        "unit": "分"
+        "unit": "分",
+        "prefixEn": "Best",
+        "unitEn": "pts"
       },
       "path": "games/tetris/"
     },
     {
       "slug": "minesweeper",
       "title": "扫雷",
+      "titleEn": "Minesweeper",
       "tagline": "翻开所有安全格，避开地雷。",
+      "taglineEn": "Reveal every safe cell, avoid the mines.",
       "category": "策略",
+      "categoryEn": "Strategy",
       "difficulty": "进阶",
+      "difficultyEn": "Medium",
       "tags": [
         "推理",
         "经典"
+      ],
+      "tagsEn": [
+        "Logic",
+        "Classic"
       ],
       "icon": "minesweeper",
       "added": "2026-12-30",
@@ -95,22 +141,62 @@
     {
       "slug": "snake",
       "title": "贪吃蛇",
-      "tagline": "吃掉果实，别碰到墙和自己。",
+      "titleEn": "Snake",
+      "tagline": "吃掉果实，可穿墙，别咬到自己。",
+      "taglineEn": "Eat, grow, and wrap around the walls.",
       "category": "街机",
+      "categoryEn": "Arcade",
       "difficulty": "轻松",
+      "difficultyEn": "Easy",
       "tags": [
         "反应",
         "经典"
       ],
+      "tagsEn": [
+        "Reflex",
+        "Classic"
+      ],
       "icon": "snake",
+      "added": "2026-12-30",
+      "version": "1.1.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高",
+        "unit": "分",
+        "prefixEn": "Best",
+        "unitEn": "pts"
+      },
+      "path": "games/snake/"
+    },
+    {
+      "slug": "jump",
+      "title": "跳一跳",
+      "titleEn": "Hop",
+      "tagline": "按住蓄力，跳向下一个平台。",
+      "taglineEn": "Hold to charge, hop to the next block.",
+      "category": "街机",
+      "categoryEn": "Arcade",
+      "difficulty": "轻松",
+      "difficultyEn": "Easy",
+      "tags": [
+        "节奏",
+        "3D"
+      ],
+      "tagsEn": [
+        "Timing",
+        "3D"
+      ],
+      "icon": "jump",
       "added": "2026-12-30",
       "version": "1.0.0",
       "best": {
         "mode": "high",
         "prefix": "最高",
-        "unit": "分"
+        "unit": "分",
+        "prefixEn": "Best",
+        "unitEn": "pts"
       },
-      "path": "games/snake/"
+      "path": "games/jump/"
     }
   ]
 }

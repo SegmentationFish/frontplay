@@ -1,12 +1,17 @@
 {
   "slug": "tetris",
   "title": "俄罗斯方块",
+  "titleEn": "Tetris",
   "tagline": "消除整行，坚持得更久。",
+  "taglineEn": "Clear lines and keep going.",
   "category": "益智",
+  "categoryEn": "Puzzle",
   "difficulty": "进阶",
+  "difficultyEn": "Medium",
   "tags": ["策略", "经典"],
+  "tagsEn": ["Strategy", "Classic"],
   "icon": "tetris",
   "added": "2026-12-30",
   "version": "1.0.0",
-  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+  "best": { "mode": "high", "prefix": "最高", "unit": "分", "prefixEn": "Best", "unitEn": "pts" }
 }

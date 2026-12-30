@@ -1,12 +1,17 @@
 {
   "slug": "breakout",
   "title": "打砖块",
+  "titleEn": "Breakout",
   "tagline": "击碎砖块，别让球落地。",
+  "taglineEn": "Break every brick, keep the ball alive.",
   "category": "街机",
+  "categoryEn": "Arcade",
   "difficulty": "轻松",
+  "difficultyEn": "Easy",
   "tags": ["反应", "经典"],
+  "tagsEn": ["Reflex", "Classic"],
   "icon": "breakout",
   "added": "2026-12-30",
   "version": "1.0.0",
-  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+  "best": { "mode": "high", "prefix": "最高", "unit": "分", "prefixEn": "Best", "unitEn": "pts" }
 }

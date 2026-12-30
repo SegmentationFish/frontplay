@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>倒水 · FrontPlay</title>
+  <title data-i18n="water.pageTitle">倒水 · FrontPlay</title>
   <meta name="description" content="把同色液体倒进同一只瓶子。">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <script>
@@ -23,23 +23,25 @@
   <link rel="stylesheet" href="../../shared/base.css">
   <link rel="stylesheet" href="../../shared/game.css">
   <link rel="stylesheet" href="style.css">
+  <script src="../../shared/i18n.js" defer></script>
   <script src="../../shared/game-shell.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body class="game-page">
-  <a class="skip-link" href="#stage">跳到游戏</a>
+  <a class="skip-link" href="#stage" data-i18n="water.skip">跳到游戏</a>
 
   <header class="game-top">
     <div class="game-top-inner">
       <a class="back-link" href="../../index.html">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        全部游戏
+        <span data-i18n="nav.back">全部游戏</span>
       </a>
       <div class="game-heading">
-        <h1>倒水</h1>
-        <p class="game-tagline">把同色液体倒进同一只瓶子。</p>
+        <h1 data-i18n="water.title">倒水</h1>
+        <p class="game-tagline" data-i18n="water.tagline">把同色液体倒进同一只瓶子。</p>
       </div>
       <div class="top-actions">
+        <button class="btn btn-icon btn-ghost btn-lang" type="button" data-action="lang" aria-label="Switch to English">EN</button>
         <button class="btn btn-icon btn-ghost" type="button" data-action="mute" aria-label="关闭音效"></button>
         <button class="btn btn-icon btn-ghost" type="button" data-action="theme" aria-label="切换主题"></button>
       </div>
@@ -47,56 +49,57 @@
   </header>
 
   <main class="game-layout">
-    <section class="game-stage" id="stage" aria-label="倒水游戏区">
+    <section class="game-stage" id="stage" aria-label="Water Sort">
       <div class="stage-frame">
-        <div class="bottles-wrap">
-          <div class="bottles" id="bottles" role="group" aria-label="瓶子"></div>
+        <div class="bottles-wrap" id="bottles-wrap">
+          <div class="bottles" id="bottles" role="group" aria-label="Bottles"></div>
           <div class="stage-overlay" id="overlay" hidden>
             <div class="overlay-card">
-              <p class="overlay-kicker" id="overlay-kicker">本关完成</p>
-              <h2 class="overlay-title" id="overlay-title">全部归位</h2>
+              <p class="overlay-kicker" id="overlay-kicker" data-i18n="water.winKicker">第 1 关完成</p>
+              <h2 class="overlay-title" id="overlay-title" data-i18n="water.winTitle">全部归位</h2>
               <p class="overlay-text" id="overlay-text">用了 0 步。</p>
               <div class="overlay-actions">
-                <button class="btn btn-primary" id="next-btn" type="button">下一关</button>
+                <button class="btn btn-primary" id="next-btn" type="button" data-i18n="btn.next">下一关</button>
               </div>
             </div>
           </div>
         </div>
       </div>
+      <p class="stage-note" data-i18n="water.note">点击瓶子倒水，拖动可旋转视角。</p>
     </section>
 
-    <aside class="game-panel" aria-label="游戏信息与操作">
+    <aside class="game-panel" aria-label="Game info">
       <div class="stats">
         <div class="stat">
-          <span class="stat-label">关卡</span>
+          <span class="stat-label" data-i18n="stat.levelNo">关卡</span>
           <output class="stat-value" id="level">1</output>
         </div>
         <div class="stat">
-          <span class="stat-label">步数</span>
+          <span class="stat-label" data-i18n="stat.moves">步数</span>
           <output class="stat-value" id="moves">0</output>
         </div>
         <div class="stat stat-wide">
-          <span class="stat-label">归位</span>
+          <span class="stat-label" data-i18n="stat.sorted">归位</span>
           <output class="stat-value" id="sorted">0 / 3</output>
         </div>
       </div>
       <div class="panel-actions panel-actions-3">
-        <button class="btn" id="undo-btn" type="button" disabled>撤销</button>
-        <button class="btn" id="hint-btn" type="button">提示</button>
-        <button class="btn" id="restart-btn" type="button">重新开始</button>
+        <button class="btn" id="undo-btn" type="button" data-i18n="btn.undo" disabled>撤销</button>
+        <button class="btn" id="hint-btn" type="button" data-i18n="btn.hint">提示</button>
+        <button class="btn" id="restart-btn" type="button" data-i18n="btn.restart">重新开始</button>
       </div>
       <details class="help" open>
-        <summary>操作说明</summary>
+        <summary data-i18n="help.title">操作说明</summary>
         <ul class="help-list">
-          <li><span>选中瓶子，再点另一只倒入</span><span class="help-keys">点击</span></li>
-          <li><span>只能倒同色，或倒入空瓶</span><span class="help-keys">规则</span></li>
-          <li><span>撤销 / 提示 / 重新开始</span><span class="help-keys"><kbd>U</kbd><kbd>H</kbd><kbd>R</kbd></span></li>
+          <li><span data-i18n="water.helpPick">选中瓶子，再点另一只倒入</span><span class="help-keys" data-i18n="water.keyClick">点击</span></li>
+          <li><span data-i18n="water.helpRule">只能倒同色，或倒入空瓶</span><span class="help-keys" data-i18n="water.keyRule">规则</span></li>
+          <li><span data-i18n="water.helpKeys">撤销 / 提示 / 重新开始</span><span class="help-keys"><kbd>U</kbd><kbd>H</kbd><kbd>R</kbd></span></li>
         </ul>
       </details>
     </aside>
   </main>
 
-  <footer class="game-foot">FrontPlay · 游戏独立存放于 games/water-sort/</footer>
+  <footer class="game-foot">FrontPlay · games/water-sort/</footer>
   <p id="game-live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
 </body>
 </html>

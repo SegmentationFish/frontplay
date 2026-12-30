@@ -1,11 +1,16 @@
 {
   "slug": "water-sort",
   "title": "倒水",
+  "titleEn": "Water Sort",
   "tagline": "把同色液体倒进同一只瓶子。",
+  "taglineEn": "Pour matching colors into one bottle.",
   "category": "益智",
+  "categoryEn": "Puzzle",
   "difficulty": "轻松",
-  "tags": ["逻辑", "休闲"],
+  "difficultyEn": "Easy",
+  "tags": ["逻辑", "3D"],
+  "tagsEn": ["Logic", "3D"],
   "icon": "water-sort",
   "added": "2026-12-30",
-  "version": "1.0.0"
+  "version": "2.0.0"
 }

@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gamesDir = path.join(root, 'games');
 const manifestPath = path.join(gamesDir, 'manifest.json');
 
-const REQUIRED = ['slug', 'title', 'tagline', 'category', 'icon'];
+const REQUIRED = ['slug', 'title', 'titleEn', 'tagline', 'taglineEn', 'category', 'categoryEn', 'icon'];
 const errors = [];
 const entries = [];
 
@@ -54,10 +54,15 @@ for (const dirent of dirents) {
   entries.push({
     slug: meta.slug,
     title: meta.title,
+    titleEn: meta.titleEn,
     tagline: meta.tagline,
+    taglineEn: meta.taglineEn,
     category: meta.category,
+    categoryEn: meta.categoryEn,
     difficulty: meta.difficulty || '',
+    difficultyEn: meta.difficultyEn || meta.difficulty || '',
     tags: Array.isArray(meta.tags) ? meta.tags : [],
+    tagsEn: Array.isArray(meta.tagsEn) ? meta.tagsEn : Array.isArray(meta.tags) ? meta.tags : [],
     icon: meta.icon,
     added: meta.added || '',
     version: meta.version || '1.0.0',

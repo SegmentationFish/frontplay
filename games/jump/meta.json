@@ -1,0 +1,17 @@
+{
+  "slug": "jump",
+  "title": "跳一跳",
+  "titleEn": "Hop",
+  "tagline": "按住蓄力，跳向下一个平台。",
+  "taglineEn": "Hold to charge, hop to the next block.",
+  "category": "街机",
+  "categoryEn": "Arcade",
+  "difficulty": "轻松",
+  "difficultyEn": "Easy",
+  "tags": ["节奏", "3D"],
+  "tagsEn": ["Timing", "3D"],
+  "icon": "jump",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": { "mode": "high", "prefix": "最高", "unit": "分", "prefixEn": "Best", "unitEn": "pts" }
+}

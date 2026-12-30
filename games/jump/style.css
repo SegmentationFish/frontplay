@@ -1,0 +1,210 @@
+/* ==========================================================================
+   跳一跳（CSS 3D 等距场景）
+   平台为立方体，棋子为朝向相机的贴片，世界整体旋转形成等距视角
+   ========================================================================== */
+
+.viewport {
+  position: relative;
+  width: min(100%, 440px);
+  height: 520px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--board);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  perspective: 1100px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+/* 世界：屏幕平移 + 等距旋转（先绕 Y 轴 -45°，再绕 X 轴 -55°） */
+.world {
+  --wx: 0px;
+  --wy: 0px;
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(var(--wx), var(--wy), 0) rotateX(-55deg) rotateY(-45deg);
+  transition: transform 340ms var(--ease);
+  will-change: transform;
+}
+
+.platforms,
+.platform,
+.player,
+.player-billboard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* ------------------------------ 平台立方体 ------------------------------ */
+.platform {
+  --s: 86px;
+  --h: 34px;
+  transform: translate3d(calc(var(--x) * 1px), 0, calc(var(--z) * 1px));
+}
+
+.pf {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.pf-top {
+  width: var(--s);
+  height: var(--s);
+  margin-left: calc(var(--s) / -2);
+  margin-top: calc(var(--s) / -2);
+  background: var(--tone);
+  filter: brightness(1.08);
+  transform: translateY(calc(var(--h) * -1)) rotateX(90deg);
+}
+
+.pf-front {
+  width: var(--s);
+  height: var(--h);
+  margin-left: calc(var(--s) / -2);
+  margin-top: calc(var(--h) / -2);
+  background: var(--tone);
+  filter: brightness(0.76);
+  transform: translate3d(0, calc(var(--h) / -2), calc(var(--s) / 2));
+}
+
+.pf-right {
+  width: var(--s);
+  height: var(--h);
+  margin-left: calc(var(--s) / -2);
+  margin-top: calc(var(--h) / -2);
+  background: var(--tone);
+  filter: brightness(0.58);
+  transform: translate3d(calc(var(--s) / 2), calc(var(--h) / -2), 0) rotateY(90deg);
+}
+
+.platform.is-current .pf-top {
+  filter: brightness(1.14);
+}
+
+/* ------------------------------ 棋子（朝向相机的贴片） ------------------------------ */
+.player {
+  transform: translate3d(calc(var(--x) * 1px), calc(var(--y) * -1px), calc(var(--z) * 1px));
+}
+
+.player-billboard {
+  transform: rotateY(45deg) rotateX(55deg);
+}
+
+.player-sprite {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 50px;
+  margin-left: -15px;
+  margin-top: -50px;
+  border-radius: 15px 15px 9px 9px;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent) 60%, var(--accent-hover) 100%);
+  box-shadow:
+    inset -3px -4px 0 rgba(0, 0, 0, 0.14),
+    0 3px 6px rgba(0, 0, 0, 0.18);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--spin, 0deg)) scale(var(--sx, 1), var(--sy, 1));
+  will-change: transform;
+}
+
+.player-sprite::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.14);
+}
+
+/* 棋子落地时的影子 */
+.player::after {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: -8px;
+  width: 30px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px) rotateX(90deg);
+  filter: blur(2px);
+}
+
+[data-theme="dark"] .player::after {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+/* ------------------------------ 浮动提示 ------------------------------ */
+.float-text {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  z-index: 4;
+  transform: translate(-50%, 0);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.float-text.is-show {
+  animation: float-up 900ms var(--ease-out);
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -22px);
+  }
+}
+
+.viewport .stage-overlay {
+  border-radius: 0;
+  pointer-events: none;
+  place-items: end center;
+  padding-bottom: 26px;
+}
+
+/* ------------------------------ 响应式 ------------------------------ */
+@media (max-width: 720px) {
+  .viewport {
+    height: 460px;
+  }
+}
+
+@media (max-width: 380px) {
+  .viewport {
+    height: 420px;
+  }
+}

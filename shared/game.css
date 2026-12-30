@@ -87,6 +87,13 @@ body.game-page {
   gap: var(--sp-1);
 }
 
+.btn-lang {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
 /* ------------------------------ 布局 ------------------------------ */
 .game-layout {
   flex: 1;
