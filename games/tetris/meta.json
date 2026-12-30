@@ -1,0 +1,12 @@
+{
+  "slug": "tetris",
+  "title": "俄罗斯方块",
+  "tagline": "消除整行，坚持得更久。",
+  "category": "益智",
+  "difficulty": "进阶",
+  "tags": ["策略", "经典"],
+  "icon": "tetris",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+}

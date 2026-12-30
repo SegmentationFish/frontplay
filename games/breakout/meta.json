@@ -1,0 +1,12 @@
+{
+  "slug": "breakout",
+  "title": "打砖块",
+  "tagline": "击碎砖块，别让球落地。",
+  "category": "街机",
+  "difficulty": "轻松",
+  "tags": ["反应", "经典"],
+  "icon": "breakout",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+}

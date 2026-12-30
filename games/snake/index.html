@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>贪吃蛇 · FrontPlay</title>
+  <meta name="description" content="吃掉果实，别碰到墙和自己。">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('frontplay:theme') || 'null');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (err) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../shared/game-shell.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body class="game-page">
+  <a class="skip-link" href="#stage">跳到游戏</a>
+
+  <header class="game-top">
+    <div class="game-top-inner">
+      <a class="back-link" href="../../index.html">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        全部游戏
+      </a>
+      <div class="game-heading">
+        <h1>贪吃蛇</h1>
+        <p class="game-tagline">吃掉果实，别碰到墙和自己。</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-icon btn-ghost" type="button" data-action="mute" aria-label="关闭音效"></button>
+        <button class="btn btn-icon btn-ghost" type="button" data-action="theme" aria-label="切换主题"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <section class="game-stage" id="stage" aria-label="贪吃蛇游戏区">
+      <div class="stage-frame">
+        <div class="board-wrap" id="board-wrap">
+          <canvas id="board" role="img" aria-label="贪吃蛇棋盘"></canvas>
+          <div class="stage-overlay" id="overlay">
+            <div class="overlay-card">
+              <p class="overlay-kicker" id="overlay-kicker">准备开始</p>
+              <h2 class="overlay-title" id="overlay-title">贪吃蛇</h2>
+              <p class="overlay-text" id="overlay-text">点击「开始游戏」，或按空格键。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pad pad-snake" role="group" aria-label="方向控制">
+        <button class="btn pad-up" type="button" data-dir="up" aria-label="向上">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+        <button class="btn" type="button" data-dir="left" aria-label="向左">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <button class="btn" type="button" data-dir="down" aria-label="向下">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button class="btn" type="button" data-dir="right" aria-label="向右">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <aside class="game-panel" aria-label="游戏信息与操作">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">分数</span>
+          <output class="stat-value" id="score">0</output>
+        </div>
+        <div class="stat">
+          <span class="stat-label">最佳</span>
+          <output class="stat-value" id="best">0</output>
+        </div>
+        <div class="stat">
+          <span class="stat-label">长度</span>
+          <output class="stat-value" id="length">3</output>
+        </div>
+        <div class="stat">
+          <span class="stat-label">等级</span>
+          <output class="stat-value" id="level">1</output>
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button class="btn btn-primary" id="primary-btn" type="button">开始游戏</button>
+        <button class="btn" id="restart-btn" type="button" disabled>重新开始</button>
+      </div>
+      <details class="help" open>
+        <summary>操作说明</summary>
+        <ul class="help-list">
+          <li><span>转向</span><span class="help-keys"><kbd>方向键</kbd><kbd>WASD</kbd></span></li>
+          <li><span>暂停或继续</span><span class="help-keys"><kbd>空格</kbd></span></li>
+          <li><span>重新开始</span><span class="help-keys"><kbd>R</kbd></span></li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="game-foot">FrontPlay · 游戏独立存放于 games/snake/</footer>
+  <p id="game-live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+</body>
+</html>

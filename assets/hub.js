@@ -1,0 +1,400 @@
+/* ==========================================================================
+   FrontPlay 合集主页逻辑
+   运行时读取 games/manifest.json，动态渲染、筛选、排序游戏卡片
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var MANIFEST_URL = 'games/manifest.json';
+
+  /* 卡片缩略图（按 meta.icon 取用），颜色全部引用设计令牌 */
+  var ART = {
+    snake:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<rect x="14" y="10" width="112" height="66" rx="10" fill="none" stroke="var(--board-line)" stroke-width="2"/>' +
+      '<circle cx="38" cy="25" r="5" fill="var(--accent)"/>' +
+      '<path d="M28 60h20V40h24v20h24V28h20" fill="none" stroke="var(--tone-3)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="114" cy="28" r="8" fill="var(--tone-3)"/>' +
+      '<circle cx="116" cy="25" r="2" fill="var(--tone-ink)"/>' +
+      '</svg>',
+    tetris:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<g fill="var(--tone-1)"><rect x="34" y="10" width="13" height="13" rx="3"/><rect x="50" y="10" width="13" height="13" rx="3"/><rect x="66" y="10" width="13" height="13" rx="3"/><rect x="50" y="26" width="13" height="13" rx="3"/></g>' +
+      '<g fill="var(--tone-2)"><rect x="34" y="42" width="13" height="13" rx="3"/><rect x="34" y="58" width="13" height="13" rx="3"/><rect x="50" y="58" width="13" height="13" rx="3"/><rect x="66" y="58" width="13" height="13" rx="3"/></g>' +
+      '<g fill="var(--tone-4)"><rect x="82" y="10" width="13" height="13" rx="3"/><rect x="98" y="10" width="13" height="13" rx="3"/><rect x="82" y="26" width="13" height="13" rx="3"/><rect x="98" y="26" width="13" height="13" rx="3"/></g>' +
+      '</svg>',
+    'water-sort':
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<g fill="none" stroke="var(--board-ink)" stroke-opacity=".32" stroke-width="2">' +
+      '<rect x="30" y="10" width="22" height="64" rx="10"/><rect x="59" y="10" width="22" height="64" rx="10"/><rect x="88" y="10" width="22" height="64" rx="10"/></g>' +
+      '<rect x="34" y="52" width="14" height="18" rx="6" fill="var(--tone-1)"/>' +
+      '<rect x="34" y="40" width="14" height="12" fill="var(--tone-2)"/>' +
+      '<rect x="34" y="28" width="14" height="12" fill="var(--tone-1)"/>' +
+      '<rect x="63" y="52" width="14" height="18" rx="6" fill="var(--tone-2)"/>' +
+      '<rect x="63" y="40" width="14" height="12" fill="var(--tone-2)"/>' +
+      '<rect x="63" y="28" width="14" height="12" fill="var(--tone-2)"/>' +
+      '<rect x="92" y="52" width="14" height="18" rx="6" fill="var(--tone-1)"/>' +
+      '</svg>',
+    '2048':
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<g fill="var(--board-line)"><rect x="34" y="8" width="16" height="16" rx="4"/><rect x="53" y="8" width="16" height="16" rx="4"/><rect x="72" y="8" width="16" height="16" rx="4"/><rect x="91" y="8" width="16" height="16" rx="4"/><rect x="34" y="27" width="16" height="16" rx="4"/><rect x="53" y="27" width="16" height="16" rx="4"/><rect x="72" y="27" width="16" height="16" rx="4"/><rect x="91" y="27" width="16" height="16" rx="4"/><rect x="34" y="46" width="16" height="16" rx="4"/><rect x="53" y="46" width="16" height="16" rx="4"/><rect x="72" y="46" width="16" height="16" rx="4"/><rect x="91" y="46" width="16" height="16" rx="4"/><rect x="34" y="65" width="16" height="16" rx="4"/><rect x="53" y="65" width="16" height="16" rx="4"/><rect x="72" y="65" width="16" height="16" rx="4"/><rect x="91" y="65" width="16" height="16" rx="4"/></g>' +
+      '<rect x="53" y="8" width="16" height="16" rx="4" fill="var(--tone-4)"/>' +
+      '<rect x="72" y="27" width="16" height="16" rx="4" fill="var(--tone-1)"/>' +
+      '<rect x="91" y="27" width="16" height="16" rx="4" fill="var(--tone-2)"/>' +
+      '<rect x="53" y="46" width="16" height="16" rx="4" fill="var(--tone-3)"/>' +
+      '<rect x="34" y="46" width="16" height="16" rx="4" fill="var(--tone-4)"/>' +
+      '<rect x="72" y="65" width="16" height="16" rx="4" fill="var(--tone-5)"/>' +
+      '<rect x="91" y="65" width="16" height="16" rx="4" fill="var(--tone-1)"/>' +
+      '</svg>',
+    breakout:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<g fill="var(--tone-1)"><rect x="20" y="12" width="15" height="7" rx="2"/><rect x="38" y="12" width="15" height="7" rx="2"/><rect x="56" y="12" width="15" height="7" rx="2"/><rect x="74" y="12" width="15" height="7" rx="2"/><rect x="92" y="12" width="15" height="7" rx="2"/><rect x="110" y="12" width="15" height="7" rx="2"/></g>' +
+      '<g fill="var(--tone-4)"><rect x="20" y="23" width="15" height="7" rx="2"/><rect x="38" y="23" width="15" height="7" rx="2"/><rect x="56" y="23" width="15" height="7" rx="2"/><rect x="74" y="23" width="15" height="7" rx="2"/><rect x="92" y="23" width="15" height="7" rx="2"/><rect x="110" y="23" width="15" height="7" rx="2"/></g>' +
+      '<g fill="var(--tone-2)"><rect x="20" y="34" width="15" height="7" rx="2"/><rect x="38" y="34" width="15" height="7" rx="2"/><rect x="56" y="34" width="15" height="7" rx="2"/><rect x="74" y="34" width="15" height="7" rx="2"/><rect x="92" y="34" width="15" height="7" rx="2"/><rect x="110" y="34" width="15" height="7" rx="2"/></g>' +
+      '<circle cx="98" cy="58" r="5" fill="var(--accent)"/>' +
+      '<rect x="56" y="72" width="28" height="6" rx="3" fill="var(--board-ink)"/>' +
+      '</svg>',
+    minesweeper:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<g fill="var(--board-line)"><rect x="40" y="10" width="18" height="18" rx="4"/><rect x="61" y="10" width="18" height="18" rx="4"/><rect x="82" y="10" width="18" height="18" rx="4"/><rect x="40" y="31" width="18" height="18" rx="4"/><rect x="82" y="31" width="18" height="18" rx="4"/><rect x="40" y="52" width="18" height="18" rx="4"/><rect x="61" y="52" width="18" height="18" rx="4"/><rect x="82" y="52" width="18" height="18" rx="4"/></g>' +
+      '<rect x="61" y="31" width="18" height="18" rx="4" fill="var(--surface)"/>' +
+      '<text x="70" y="45" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700" fill="var(--tone-1)">3</text>' +
+      '<rect x="82" y="10" width="18" height="18" rx="4" fill="var(--accent)"/>' +
+      '<path d="M91 14v9" stroke="var(--on-accent)" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M91 14l5 2.5-5 2.5z" fill="var(--on-accent)"/>' +
+      '</svg>'
+  };
+
+  var FALLBACK_ART =
+    '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+    '<rect x="52" y="20" width="16" height="16" rx="4" fill="var(--tone-1)"/>' +
+    '<rect x="72" y="20" width="16" height="16" rx="4" fill="var(--tone-2)"/>' +
+    '<rect x="52" y="40" width="16" height="16" rx="4" fill="var(--tone-3)"/>' +
+    '<rect x="72" y="40" width="16" height="16" rx="4" fill="var(--tone-4)"/>' +
+    '</svg>';
+
+  var ARROW_ICON =
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  var state = {
+    games: [],
+    q: '',
+    cat: '',
+    sort: 'newest',
+    status: 'loading'
+  };
+
+  var els = {};
+  var searchTimer = null;
+
+  /* ------------------------------ 工具 ------------------------------ */
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function formatNumber(value) {
+    return Number(value || 0).toLocaleString('zh-CN');
+  }
+
+  function normalize(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (!raw.title || !raw.slug) return null;
+    return {
+      slug: String(raw.slug),
+      title: String(raw.title),
+      tagline: raw.tagline ? String(raw.tagline) : '',
+      category: raw.category ? String(raw.category) : '其他',
+      difficulty: raw.difficulty ? String(raw.difficulty) : '',
+      tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [],
+      icon: raw.icon ? String(raw.icon) : '',
+      added: raw.added ? String(raw.added) : '',
+      path: raw.path ? String(raw.path) : 'games/' + String(raw.slug) + '/',
+      best: raw.best && typeof raw.best === 'object' ? raw.best : null
+    };
+  }
+
+  function categories() {
+    var seen = [];
+    state.games.forEach(function (game) {
+      if (seen.indexOf(game.category) === -1) seen.push(game.category);
+    });
+    return seen;
+  }
+
+  function filtered() {
+    var query = state.q.trim().toLowerCase();
+    var list = state.games.filter(function (game) {
+      if (state.cat && game.category !== state.cat) return false;
+      if (!query) return true;
+      var haystack = [game.title, game.tagline, game.category, game.tags.join(' ')]
+        .join(' ')
+        .toLowerCase();
+      return haystack.indexOf(query) !== -1;
+    });
+    list.sort(function (a, b) {
+      if (state.sort === 'name') return a.title.localeCompare(b.title, 'zh-Hans-CN');
+      return (b.added || '').localeCompare(a.added || '') || a.title.localeCompare(b.title, 'zh-Hans-CN');
+    });
+    return list;
+  }
+
+  /* ------------------------------ 渲染 ------------------------------ */
+  function renderSkeletons() {
+    var html = '';
+    for (var i = 0; i < 6; i++) {
+      html +=
+        '<div class="card is-skeleton" aria-hidden="true">' +
+        '<div class="sk sk-art"></div>' +
+        '<div class="sk-body">' +
+        '<div class="sk sk-line is-short"></div>' +
+        '<div class="sk sk-line is-title"></div>' +
+        '<div class="sk sk-line is-wide"></div>' +
+        '</div></div>';
+    }
+    els.grid.innerHTML = html;
+    els.grid.setAttribute('aria-busy', 'true');
+  }
+
+  function bestLabel(game) {
+    if (!game.best) return '';
+    var api = window.FrontPlay;
+    var value = api && api.best ? api.best.get(game.slug, null) : null;
+    if (typeof value !== 'number' || !isFinite(value)) return '';
+    var prefix = game.best.prefix || '最佳';
+    var unit = game.best.unit || '';
+    var text = game.best.mode === 'low' ? String(value) : formatNumber(value);
+    return prefix + ' ' + text + (unit ? ' ' + unit : '');
+  }
+
+  function cardHtml(game) {
+    var art = ART[game.icon] || FALLBACK_ART;
+    var best = bestLabel(game);
+    return (
+      '<a class="card" href="' + esc(game.path) + '">' +
+      '<div class="card-art" aria-hidden="true">' + art + '</div>' +
+      '<div class="card-body">' +
+      '<div class="card-top">' +
+      '<span class="tag tag-accent">' + esc(game.category) + '</span>' +
+      (best ? '<span class="card-best">' + esc(best) + '</span>' : '') +
+      '</div>' +
+      '<h3 class="card-title">' + esc(game.title) + '</h3>' +
+      (game.tagline ? '<p class="card-desc">' + esc(game.tagline) + '</p>' : '') +
+      '<div class="card-foot">' +
+      '<span>' + esc(game.difficulty || '') + '</span>' +
+      '<span class="card-go">开始' + ARROW_ICON + '</span>' +
+      '</div>' +
+      '</div></a>'
+    );
+  }
+
+  function renderFilters() {
+    var cats = categories();
+    var total = state.games.length;
+    var html =
+      '<button class="chip" type="button" data-cat="" aria-pressed="' + (state.cat === '' ? 'true' : 'false') + '">' +
+      '全部<span class="chip-count">' + total + '</span></button>';
+    cats.forEach(function (cat) {
+      var count = state.games.filter(function (game) {
+        return game.category === cat;
+      }).length;
+      html +=
+        '<button class="chip" type="button" data-cat="' + esc(cat) + '" aria-pressed="' +
+        (state.cat === cat ? 'true' : 'false') + '">' +
+        esc(cat) + '<span class="chip-count">' + count + '</span></button>';
+    });
+    els.filters.innerHTML = html;
+  }
+
+  function renderStats() {
+    var cats = categories();
+    els.statGames.textContent = String(state.games.length);
+    els.statCats.textContent = String(cats.length);
+    var latest = state.games.reduce(function (acc, game) {
+      return (game.added || '') > acc ? game.added : acc;
+    }, '');
+    els.statUpdated.textContent = latest ? latest.slice(0, 7).replace('-', '.') : '—';
+  }
+
+  function showState(kind) {
+    if (!kind) {
+      els.state.hidden = true;
+      return;
+    }
+    els.state.hidden = false;
+    if (kind === 'empty') {
+      els.stateTitle.textContent = '没有匹配的游戏';
+      els.stateText.textContent = '换个关键词，或清除当前筛选。';
+      els.stateAction.hidden = false;
+      els.stateAction.textContent = '清除筛选';
+      els.stateAction.dataset.stateAction = 'clear';
+    } else {
+      els.stateTitle.textContent = '无法读取游戏清单';
+      els.stateText.innerHTML =
+        '请通过 HTTP 服务访问本页面，例如 <code>python -m http.server 8080</code>。';
+      els.stateAction.hidden = false;
+      els.stateAction.textContent = '重试';
+      els.stateAction.dataset.stateAction = 'retry';
+    }
+  }
+
+  function render() {
+    if (state.status !== 'ready') return;
+    var list = filtered();
+    var total = state.games.length;
+
+    els.resultCount.textContent =
+      list.length === total ? '共 ' + total + ' 款' : list.length + ' / ' + total + ' 款';
+
+    if (!list.length) {
+      els.grid.innerHTML = '';
+      els.grid.setAttribute('aria-busy', 'false');
+      showState('empty');
+      return;
+    }
+
+    showState(null);
+    els.grid.innerHTML = list.map(cardHtml).join('');
+    els.grid.setAttribute('aria-busy', 'false');
+  }
+
+  function renderAll() {
+    renderStats();
+    renderFilters();
+    render();
+  }
+
+  /* ------------------------------ 状态与 URL ------------------------------ */
+  function readUrl() {
+    var params = new URLSearchParams(window.location.search);
+    state.q = (params.get('q') || '').trim();
+    state.cat = params.get('cat') || '';
+    state.sort = params.get('sort') === 'name' ? 'name' : 'newest';
+  }
+
+  function writeUrl() {
+    var params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.cat) params.set('cat', state.cat);
+    if (state.sort !== 'newest') params.set('sort', state.sort);
+    var qs = params.toString();
+    var url = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+    window.history.replaceState(null, '', url);
+  }
+
+  /* ------------------------------ 数据加载 ------------------------------ */
+  function load() {
+    state.status = 'loading';
+    renderSkeletons();
+    showState(null);
+    els.resultCount.textContent = '';
+
+    fetch(MANIFEST_URL, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var rawList = Array.isArray(data) ? data : data && Array.isArray(data.games) ? data.games : null;
+        if (!rawList) throw new Error('清单格式不正确');
+        state.games = rawList.map(normalize).filter(Boolean);
+        var cats = categories();
+        if (state.cat && cats.indexOf(state.cat) === -1) state.cat = '';
+        state.status = 'ready';
+        if (els.q.value !== state.q) els.q.value = state.q;
+        els.sort.value = state.sort;
+        writeUrl();
+        renderAll();
+      })
+      .catch(function (err) {
+        state.status = 'error';
+        state.games = [];
+        els.grid.innerHTML = '';
+        els.grid.setAttribute('aria-busy', 'false');
+        els.resultCount.textContent = '';
+        els.statGames.textContent = '—';
+        els.statCats.textContent = '—';
+        els.statUpdated.textContent = '—';
+        els.filters.innerHTML = '';
+        showState('error');
+        if (window.console && console.warn) {
+          console.warn('[FrontPlay] 读取清单失败：', err);
+        }
+      });
+  }
+
+  /* ------------------------------ 事件 ------------------------------ */
+  function clearFilters() {
+    state.q = '';
+    state.cat = '';
+    els.q.value = '';
+    writeUrl();
+    renderFilters();
+    render();
+    els.q.focus();
+  }
+
+  function bind() {
+    els.q.addEventListener('input', function () {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(function () {
+        state.q = els.q.value;
+        writeUrl();
+        render();
+      }, 90);
+    });
+
+    els.sort.addEventListener('change', function () {
+      state.sort = els.sort.value === 'name' ? 'name' : 'newest';
+      writeUrl();
+      render();
+    });
+
+    els.filters.addEventListener('click', function (e) {
+      var chip = e.target.closest ? e.target.closest('[data-cat]') : null;
+      if (!chip) return;
+      state.cat = chip.getAttribute('data-cat') || '';
+      writeUrl();
+      renderFilters();
+      render();
+      var again = els.filters.querySelector('[data-cat="' + (window.CSS && CSS.escape ? CSS.escape(state.cat) : state.cat) + '"]');
+      if (again) again.focus();
+    });
+
+    els.stateAction.addEventListener('click', function () {
+      if (els.stateAction.dataset.stateAction === 'clear') {
+        clearFilters();
+      } else {
+        load();
+      }
+    });
+  }
+
+  function init() {
+    els.grid = document.getElementById('grid');
+    els.filters = document.getElementById('filters');
+    els.q = document.getElementById('q');
+    els.sort = document.getElementById('sort');
+    els.resultCount = document.getElementById('result-count');
+    els.state = document.getElementById('state');
+    els.stateTitle = document.getElementById('state-title');
+    els.stateText = document.getElementById('state-text');
+    els.stateAction = document.getElementById('state-action');
+    els.statGames = document.getElementById('stat-games');
+    els.statCats = document.getElementById('stat-cats');
+    els.statUpdated = document.getElementById('stat-updated');
+
+    readUrl();
+    els.q.value = state.q;
+    els.sort.value = state.sort;
+    bind();
+    load();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

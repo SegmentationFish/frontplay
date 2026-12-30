@@ -1,0 +1,53 @@
+/* 贪吃蛇：棋盘与触屏方向键 */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 480px);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--board);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  touch-action: none;
+}
+
+#board {
+  width: 100%;
+  height: 100%;
+}
+
+.board-wrap .stage-overlay {
+  border-radius: 0;
+  pointer-events: none;
+}
+
+/* 触屏方向键：十字布局 */
+.pad-snake {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 300px;
+}
+
+.pad-snake .pad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.pad-snake [data-dir="left"] {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.pad-snake [data-dir="down"] {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.pad-snake [data-dir="right"] {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.pad-snake .btn {
+  min-height: 56px;
+}

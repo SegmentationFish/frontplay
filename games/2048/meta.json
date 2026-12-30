@@ -1,0 +1,12 @@
+{
+  "slug": "2048",
+  "title": "2048",
+  "tagline": "滑动合并，凑出 2048。",
+  "category": "益智",
+  "difficulty": "轻松",
+  "tags": ["数字", "合并"],
+  "icon": "2048",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+}

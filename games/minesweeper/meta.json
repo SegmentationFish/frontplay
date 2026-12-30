@@ -1,0 +1,11 @@
+{
+  "slug": "minesweeper",
+  "title": "扫雷",
+  "tagline": "翻开所有安全格，避开地雷。",
+  "category": "策略",
+  "difficulty": "进阶",
+  "tags": ["推理", "经典"],
+  "icon": "minesweeper",
+  "added": "2026-12-30",
+  "version": "1.0.0"
+}

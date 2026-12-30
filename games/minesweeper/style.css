@@ -1,0 +1,188 @@
+/* 扫雷：状态条、可横向滚动的棋盘、格子状态与数字配色 */
+
+.board-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  max-width: 760px;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.hud-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+.hud-item-end {
+  justify-content: flex-end;
+}
+
+.hud-value {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  min-width: 2ch;
+  text-align: right;
+}
+
+.hud-status {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ms-board {
+  --cell: 36px;
+  --gap: 2px;
+  --cols: 9;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  gap: var(--gap);
+  width: max-content;
+  margin: 0 auto;
+  padding: 8px;
+  background: var(--board);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+
+.ms-cell {
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--board-line);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: calc(var(--cell) * 0.5);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.ms-cell:hover:not(.is-revealed) {
+  background: var(--line);
+}
+
+.ms-cell:active:not(.is-revealed) {
+  background: var(--line-strong);
+}
+
+.ms-cell.is-revealed {
+  background: var(--surface);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.ms-cell.is-flag {
+  color: var(--accent);
+}
+
+.ms-cell.is-mine {
+  color: var(--danger);
+}
+
+.ms-cell.is-wrong {
+  color: var(--danger);
+  background: var(--surface);
+  border-color: var(--danger);
+}
+
+.ms-cell.is-hit {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--canvas);
+}
+
+.ms-cell[data-n="1"] { color: var(--tone-2); }
+.ms-cell[data-n="2"] { color: var(--tone-3); }
+.ms-cell[data-n="3"] { color: var(--tone-1); }
+.ms-cell[data-n="4"] { color: var(--tone-5); }
+.ms-cell[data-n="5"] { color: var(--tone-8); }
+.ms-cell[data-n="6"] { color: var(--tone-6); }
+.ms-cell[data-n="7"] { color: var(--ink); }
+.ms-cell[data-n="8"] { color: var(--ink-3); }
+
+.ms-cell[data-n]:not([data-n=""]) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.cell-icon {
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cell-icon.is-solid {
+  fill: currentColor;
+}
+
+.diff-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.diff-group .btn {
+  min-height: 40px;
+}
+
+@media (max-width: 560px) {
+  .hud {
+    padding: var(--sp-2) var(--sp-3);
+  }
+
+  .hud-value {
+    font-size: 1.25rem;
+  }
+
+  .hud-status {
+    font-size: var(--fs-xs);
+  }
+}

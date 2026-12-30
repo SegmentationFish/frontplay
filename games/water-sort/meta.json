@@ -1,0 +1,11 @@
+{
+  "slug": "water-sort",
+  "title": "倒水",
+  "tagline": "把同色液体倒进同一只瓶子。",
+  "category": "益智",
+  "difficulty": "轻松",
+  "tags": ["逻辑", "休闲"],
+  "icon": "water-sort",
+  "added": "2026-12-30",
+  "version": "1.0.0"
+}

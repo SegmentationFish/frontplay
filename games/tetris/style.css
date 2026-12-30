@@ -1,0 +1,66 @@
+/* 俄罗斯方块：棋盘比例 1:2，暂存与预览画布 */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 300px, 36vh);
+  min-width: 180px;
+  aspect-ratio: 1 / 2;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--board);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  touch-action: none;
+}
+
+#board {
+  width: 100%;
+  height: 100%;
+}
+
+.board-wrap .stage-overlay {
+  border-radius: 0;
+  pointer-events: none;
+}
+
+.preview-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+}
+
+.preview-next {
+  flex: 1;
+  min-width: 0;
+}
+
+.mini-canvas {
+  width: 72px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--board);
+}
+
+.preview-next .mini-canvas {
+  width: 100%;
+  max-width: 132px;
+}
+
+.pad-tetris {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 340px;
+}
+
+@media (max-width: 900px) {
+  .board-wrap {
+    width: min(100%, 260px, 40vh);
+  }
+}

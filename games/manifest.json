@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-30T12:54:07.795Z",
+  "games": [
+    {
+      "slug": "2048",
+      "title": "2048",
+      "tagline": "滑动合并，凑出 2048。",
+      "category": "益智",
+      "difficulty": "轻松",
+      "tags": [
+        "数字",
+        "合并"
+      ],
+      "icon": "2048",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高",
+        "unit": "分"
+      },
+      "path": "games/2048/"
+    },
+    {
+      "slug": "breakout",
+      "title": "打砖块",
+      "tagline": "击碎砖块，别让球落地。",
+      "category": "街机",
+      "difficulty": "轻松",
+      "tags": [
+        "反应",
+        "经典"
+      ],
+      "icon": "breakout",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高",
+        "unit": "分"
+      },
+      "path": "games/breakout/"
+    },
+    {
+      "slug": "water-sort",
+      "title": "倒水",
+      "tagline": "把同色液体倒进同一只瓶子。",
+      "category": "益智",
+      "difficulty": "轻松",
+      "tags": [
+        "逻辑",
+        "休闲"
+      ],
+      "icon": "water-sort",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "path": "games/water-sort/"
+    },
+    {
+      "slug": "tetris",
+      "title": "俄罗斯方块",
+      "tagline": "消除整行，坚持得更久。",
+      "category": "益智",
+      "difficulty": "进阶",
+      "tags": [
+        "策略",
+        "经典"
+      ],
+      "icon": "tetris",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高",
+        "unit": "分"
+      },
+      "path": "games/tetris/"
+    },
+    {
+      "slug": "minesweeper",
+      "title": "扫雷",
+      "tagline": "翻开所有安全格，避开地雷。",
+      "category": "策略",
+      "difficulty": "进阶",
+      "tags": [
+        "推理",
+        "经典"
+      ],
+      "icon": "minesweeper",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "path": "games/minesweeper/"
+    },
+    {
+      "slug": "snake",
+      "title": "贪吃蛇",
+      "tagline": "吃掉果实，别碰到墙和自己。",
+      "category": "街机",
+      "difficulty": "轻松",
+      "tags": [
+        "反应",
+        "经典"
+      ],
+      "icon": "snake",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高",
+        "unit": "分"
+      },
+      "path": "games/snake/"
+    }
+  ]
+}

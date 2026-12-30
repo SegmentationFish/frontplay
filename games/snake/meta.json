@@ -1,0 +1,12 @@
+{
+  "slug": "snake",
+  "title": "贪吃蛇",
+  "tagline": "吃掉果实，别碰到墙和自己。",
+  "category": "街机",
+  "difficulty": "轻松",
+  "tags": ["反应", "经典"],
+  "icon": "snake",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": { "mode": "high", "prefix": "最高", "unit": "分" }
+}

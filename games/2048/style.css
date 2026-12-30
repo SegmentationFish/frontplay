@@ -1,0 +1,152 @@
+/* 2048：4×4 棋盘、绝对定位方块与位移过渡 */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  border-radius: var(--r-lg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.grid {
+  --gap: clamp(8px, 2.2vw, 12px);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: var(--gap);
+  background: var(--board);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.grid-bg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+}
+
+.cell {
+  background: var(--board-line);
+  border-radius: var(--r-sm);
+  opacity: 0.55;
+}
+
+.tiles {
+  position: absolute;
+  inset: var(--gap);
+}
+
+.tile {
+  --bg: #e8e3d5;
+  --fg: #4a473f;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  height: calc((100% - 3 * var(--gap)) / 4);
+  transform: translate(
+    calc(var(--col) * (100% + var(--gap))),
+    calc(var(--row) * (100% + var(--gap)))
+  );
+  transition: transform 130ms var(--ease);
+  will-change: transform;
+}
+
+.tile.is-absorbed {
+  opacity: 0;
+  transition: opacity 110ms linear;
+  z-index: 1;
+}
+
+.tile-inner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: clamp(1.3rem, 6.5vw, 2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: background-color 120ms var(--ease);
+}
+
+.tile[data-digits="3"] .tile-inner {
+  font-size: clamp(1.05rem, 4.8vw, 1.55rem);
+}
+
+.tile[data-digits="4"] .tile-inner {
+  font-size: clamp(0.9rem, 3.9vw, 1.25rem);
+}
+
+.tile[data-digits="5"] .tile-inner {
+  font-size: clamp(0.72rem, 3.1vw, 1rem);
+}
+
+/* 方块色阶：浅色主题 */
+.tile[data-v="2"] { --bg: #f3efe4; --fg: #4a473f; }
+.tile[data-v="4"] { --bg: #ecd9b8; --fg: #4a3a1c; }
+.tile[data-v="8"] { --bg: #eec49a; --fg: #4a2c0e; }
+.tile[data-v="16"] { --bg: #eb9f6f; --fg: #3d1c07; }
+.tile[data-v="32"] { --bg: #e2794a; --fg: #2a1005; }
+.tile[data-v="64"] { --bg: #cf5a28; --fg: #ffffff; }
+.tile[data-v="128"] { --bg: #b4430e; --fg: #ffffff; }
+.tile[data-v="256"] { --bg: #93340a; --fg: #ffffff; }
+.tile[data-v="512"] { --bg: #6f2607; --fg: #ffffff; }
+.tile.is-high { --bg: #1d1c19; --fg: #f2f0e9; }
+
+/* 方块色阶：深色主题 */
+[data-theme="dark"] .tile[data-v="2"] { --bg: #2a2722; --fg: #c4beb0; }
+[data-theme="dark"] .tile[data-v="4"] { --bg: #3b3020; --fg: #e2c08a; }
+[data-theme="dark"] .tile[data-v="8"] { --bg: #4a3320; --fg: #f0b97a; }
+[data-theme="dark"] .tile[data-v="16"] { --bg: #6a3a1f; --fg: #ffd2a8; }
+[data-theme="dark"] .tile[data-v="32"] { --bg: #8a3f1c; --fg: #ffe0c4; }
+[data-theme="dark"] .tile[data-v="64"] { --bg: #b04a1f; --fg: #fff1e6; }
+[data-theme="dark"] .tile[data-v="128"] { --bg: #d05a24; --fg: #1a1108; }
+[data-theme="dark"] .tile[data-v="256"] { --bg: #ec7a3a; --fg: #1a1108; }
+[data-theme="dark"] .tile[data-v="512"] { --bg: #f59a5c; --fg: #1a1108; }
+[data-theme="dark"] .tile.is-high { --bg: #f1eee6; --fg: #1a1108; }
+
+.tile.is-new .tile-inner {
+  animation: tile-appear 150ms var(--ease-out);
+}
+
+.tile.is-pop .tile-inner {
+  animation: tile-pop 150ms var(--ease-out);
+}
+
+@keyframes tile-appear {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tile-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.board-wrap .stage-overlay {
+  border-radius: var(--r-lg);
+}

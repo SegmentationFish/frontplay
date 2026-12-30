@@ -1,0 +1,23 @@
+/* 打砖块：4:5 画布 */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--board);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  touch-action: none;
+}
+
+#board {
+  width: 100%;
+  height: 100%;
+}
+
+.board-wrap .stage-overlay {
+  border-radius: 0;
+  pointer-events: none;
+}
