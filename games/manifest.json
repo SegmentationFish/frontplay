@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-30T14:55:38.188Z",
+  "generatedAt": "2026-12-30T16:45:51.699Z",
   "games": [
     {
       "slug": "2048",
@@ -176,6 +176,38 @@
       "path": "games/memory-match/"
     },
     {
+      "slug": "phi",
+      "title": "人群冲刺",
+      "titleEn": "Crowd Rush",
+      "tagline": "选对数字通道，带领队伍冲到终点。",
+      "taglineEn": "Choose number gates and lead your crowd to the finish.",
+      "category": "街机",
+      "categoryEn": "Arcade",
+      "difficulty": "轻松",
+      "difficultyEn": "Easy",
+      "tags": [
+        "策略",
+        "反应",
+        "数字"
+      ],
+      "tagsEn": [
+        "Strategy",
+        "Reflex",
+        "Numbers"
+      ],
+      "icon": "phi",
+      "added": "2026-12-30",
+      "version": "2.0.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高人数",
+        "unit": "人",
+        "prefixEn": "Most people",
+        "unitEn": "people"
+      },
+      "path": "games/phi/"
+    },
+    {
       "slug": "minesweeper",
       "title": "扫雷",
       "titleEn": "Minesweeper",
@@ -287,38 +319,6 @@
         "unitEn": "pts"
       },
       "path": "games/jump/"
-    },
-    {
-      "slug": "rhythm",
-      "title": "音游",
-      "titleEn": "Rhythm Game",
-      "tagline": "多判定线、自由下落，击打随节奏出现的音符。",
-      "taglineEn": "Multi‑judgement lines, free‑fall notes, hit them with the rhythm.",
-      "category": "街机",
-      "categoryEn": "Arcade",
-      "difficulty": "进阶",
-      "difficultyEn": "Medium",
-      "tags": [
-        "反应",
-        "节奏",
-        "音乐"
-      ],
-      "tagsEn": [
-        "Reflex",
-        "Rhythm",
-        "Music"
-      ],
-      "icon": "rhythm",
-      "added": "2026-12-30",
-      "version": "1.0.0",
-      "best": {
-        "mode": "high",
-        "prefix": "最高",
-        "unit": "分",
-        "prefixEn": "Best",
-        "unitEn": "pts"
-      },
-      "path": "games/rhythm/"
     }
   ]
 }

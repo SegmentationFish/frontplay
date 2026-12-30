@@ -2,7 +2,8 @@
   "name": "frontplay",
   "version": "1.0.0",
   "private": true,
-  "description": "浏览器小游戏合集",
+  "description": "浏览器小游戏合集，AGPL-3.0 许可证。",
+  "license": "AGPL-3.0",
   "type": "module",
   "scripts": {
     "manifest": "node scripts/build-manifest.mjs",

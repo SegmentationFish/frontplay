@@ -179,6 +179,14 @@
       '<rect x="96" y="17" width="30" height="52" rx="6" fill="var(--surface)" stroke="var(--board-ink)" stroke-opacity=".28" stroke-width="2"/>' +
       '<circle cx="111" cy="43" r="7" fill="var(--tone-1)"/>' +
       '</svg>',
+    phi:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<path d="M24 70h92" stroke="var(--board-line)" stroke-width="3" stroke-linecap="round"/>' +
+      '<g stroke="var(--tone-1)" stroke-width="3" stroke-linecap="round"><path d="M48 63V45M48 49l-8 8M48 49l8 8M48 63l-7 10M48 63l7 10"/><path d="M72 63V45M72 49l-8 8M72 49l8 8M72 63l-7 10M72 63l7 10"/><path d="M96 63V45M96 49l-8 8M96 49l8 8M96 63l-7 10M96 63l7 10"/></g>' +
+      '<g fill="var(--tone-1)"><circle cx="48" cy="38" r="6"/><circle cx="72" cy="38" r="6"/><circle cx="96" cy="38" r="6"/></g>' +
+      '<rect x="20" y="16" width="28" height="16" rx="5" fill="var(--surface)" stroke="var(--accent)"/><text x="34" y="28" fill="var(--accent)" font-size="11" font-family="monospace" text-anchor="middle">×2</text>' +
+      '<rect x="92" y="16" width="28" height="16" rx="5" fill="var(--surface)" stroke="var(--accent)"/><text x="106" y="28" fill="var(--accent)" font-size="11" font-family="monospace" text-anchor="middle">+12</text>' +
+      '</svg>',
     rhythm:
       '<svg viewBox="0 0 140 86" aria-hidden="true">' +
       '<g stroke="var(--board-line)" stroke-width="1.5">' +

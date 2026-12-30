@@ -2,17 +2,29 @@
 
 浏览器小游戏合集，纯静态，无构建步骤，可部署到 GitHub Pages。界面支持中英双语。
 
+## 许可证
+
+FrontPlay 采用 [GNU Affero General Public License v3.0](LICENSE) 发布。这是 copyleft 许可证，要求如果你修改并分发源代码，必须开放修改后的完整源代码。
+
+各游戏为 FrontPlay 独立实现，使用自制界面和程序逻辑。
+
+## 游戏
+
 ## 游戏
 
 | 游戏 | 目录 |
 | --- | --- |
 | 贪吃蛇（穿墙） | `games/snake/` |
+| 贪吃蛇 HD | `games/snake-hd/` |
 | 俄罗斯方块 | `games/tetris/` |
 | 倒水（3D） | `games/water-sort/` |
 | 2048 | `games/2048/` |
 | 打砖块 | `games/breakout/` |
 | 扫雷 | `games/minesweeper/` |
 | 跳一跳（3D） | `games/jump/` |
+| 点点连方格 | `games/dots/` |
+| 记忆力配对 | `games/memory-match/` |
+| 人群冲刺 | `games/phi/` |
 
 ## 本地预览
 
@@ -60,6 +72,10 @@ python -m http.server 8080
 
 页面右上角的 `EN / 中` 按钮切换语言，选择保存在 `localStorage` 的 `frontplay:lang`。页面文案用 `data-i18n` 标记，脚本内通过 `FrontPlay.i18n.t(key, vars)` 取词；共享文案在 `shared/i18n.js`，各游戏字典在对应 `game.js` 顶部。
 
+## 人群冲刺
+
+games/phi/ 是一个本地 Canvas 小游戏：蓝色队伍自动向前推进，玩家在 +、-、×、÷ 数字通道中做选择，最后与红色队伍战斗。队伍人数更多的一方获胜。
+
 ## 3D 渲染
 
 倒水与跳一跳使用本地打包的 Three.js（r160，MIT，`shared/vendor/three.module.min.js`），无需联网即可运行：
@@ -70,8 +86,10 @@ python -m http.server 8080
 ## 触屏
 
 - 贪吃蛇滑动或屏幕方向键；2048 滑动；打砖块拖动挡板；扫雷点击翻开、长按标旗。
+- 点点连方格点击画线；记忆力配对点击翻牌。
 - 俄罗斯方块使用屏幕按键，左右与下键支持长按连发。
 - 跳一跳按住蓄力、松开跳跃；倒水点按瓶子，拖动任意位置旋转视角。
+- 人群冲刺使用方向键、A/D 或触屏按钮选择数字通道。
 - 两个 3D 游戏在触屏设备上降低像素比上限；倒水关闭阴影并只在有动画时重绘，静止时不占用 GPU。
 
 ## 部署

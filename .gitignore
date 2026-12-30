@@ -3,3 +3,6 @@ node_modules/
 Thumbs.db
 
 .workbuddy-ai/
+.ref/
+artifacts/
+scripts/tmp_*.py

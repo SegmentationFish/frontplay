@@ -1,0 +1,17 @@
+{
+  "slug": "phi",
+  "title": "人群冲刺",
+  "titleEn": "Crowd Rush",
+  "tagline": "选对数字通道，带领队伍冲到终点。",
+  "taglineEn": "Choose number gates and lead your crowd to the finish.",
+  "category": "街机",
+  "categoryEn": "Arcade",
+  "difficulty": "轻松",
+  "difficultyEn": "Easy",
+  "tags": ["策略", "反应", "数字"],
+  "tagsEn": ["Strategy", "Reflex", "Numbers"],
+  "icon": "phi",
+  "added": "2026-12-30",
+  "version": "2.0.0",
+  "best": { "mode": "high", "prefix": "最高人数", "unit": "人", "prefixEn": "Most people", "unitEn": "people" }
+}

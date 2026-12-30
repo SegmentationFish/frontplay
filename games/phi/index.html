@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="crowd.pageTitle">人群冲刺 · FrontPlay</title>
+  <meta name="description" content="选择数字通道，带领蓝色队伍击败红色敌军。">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('frontplay:theme') || 'null');
+        var theme = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (err) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../shared/i18n.js" defer></script>
+  <script src="../../shared/game-shell.js" defer></script>
+  <script type="module" src="game.js"></script>
+</head>
+<body class="game-page crowd-page">
+  <header class="game-top">
+    <div class="game-top-inner">
+      <a class="back-link" href="../../index.html"><span aria-hidden="true">←</span><span data-i18n="nav.back">全部游戏</span></a>
+      <div class="game-heading"><h1 data-i18n="crowd.title">人群冲刺</h1><p class="game-tagline" data-i18n="crowd.tagline">选对数字通道，带领队伍冲到终点。</p></div>
+      <div class="top-actions"><button class="btn btn-icon btn-ghost btn-lang" type="button" data-action="lang">EN</button><button class="btn btn-icon btn-ghost" type="button" data-action="theme"></button></div>
+    </div>
+  </header>
+  <main class="crowd-shell">
+    <section class="crowd-hud" aria-label="Game status">
+      <div><span class="hud-label" data-i18n="crowd.people">队伍人数</span><strong id="people-count">10</strong></div>
+      <div class="crowd-progress"><span class="hud-label" data-i18n="crowd.progress">冲刺进度</span><div class="progress-track"><i id="progress-fill"></i></div></div>
+      <div><span class="hud-label" data-i18n="crowd.best">最高人数</span><strong id="best-count">10</strong></div>
+    </section>
+    <section class="crowd-stage-wrap">
+      <div class="crowd-stage" id="crowd-stage"><canvas id="crowd-canvas" width="960" height="640" aria-label="Crowd Rush 3D game"><p data-i18n="crowd.noCanvas">你的浏览器不支持 Canvas。</p></canvas><div class="crowd-overlay" id="crowd-overlay"><div class="crowd-card"><p class="crowd-kicker" id="overlay-kicker" data-i18n="crowd.readyKicker">准备冲刺</p><h2 id="overlay-title" data-i18n="crowd.readyTitle">带领蓝色队伍前进</h2><p id="overlay-text" data-i18n="crowd.readyText">选择数字通道，让队伍变得更多。</p><button class="btn btn-primary" id="start-btn" type="button" data-i18n="btn.start">开始游戏</button></div></div><div class="crowd-toast" id="crowd-toast" aria-live="polite"></div></div>
+      <div class="crowd-controls"><button class="lane-button" data-lane="0" type="button"><span>←</span><output id="left-gate">×2</output></button><button class="lane-button" data-lane="1" type="button"><output id="right-gate">+12</output><span>→</span></button></div>
+    </section>
+    <p class="crowd-help" data-i18n="crowd.help">使用 ← / →、A / D，或点击按钮选择通道。</p>
+  </main>
+  <footer class="game-foot">FrontPlay · Crowd Rush</footer>
+  <p id="game-live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+</body>
+</html>
