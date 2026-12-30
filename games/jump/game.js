@@ -165,8 +165,14 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
   }
 
   function initThree() {
-    renderer = new THREE.WebGLRenderer({ canvas: els.scene, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    renderer = new THREE.WebGLRenderer({
+      canvas: els.scene,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;

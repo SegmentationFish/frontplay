@@ -167,6 +167,8 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
   var camPitchTarget = 0.42;
   var ringTime = 0;
   var lastTime = 0;
+  var needsRender = true;
+  var hintShown = false;
 
   /* 拖动旋转视角 */
   var press = null;
@@ -340,9 +342,15 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
   }
 
   function initScene() {
-    renderer = new THREE.WebGLRenderer({ canvas: els.scene, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
+    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    renderer = new THREE.WebGLRenderer({
+      canvas: els.scene,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+    renderer.shadowMap.enabled = !coarse;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -356,7 +364,7 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
 
     sun = new THREE.DirectionalLight(0xffffff, 2.1);
     sun.position.set(4, 9, 5);
-    sun.castShadow = true;
+    sun.castShadow = !coarse;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.left = -8;
     sun.shadow.camera.right = 8;
@@ -445,7 +453,10 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     var prevPitch = camPitch;
     camAngle += (camAngleTarget - camAngle) * k;
     camPitch += (camPitchTarget - camPitch) * k;
-    if (Math.abs(prevAngle - camAngle) > 0.0002 || Math.abs(prevPitch - camPitch) > 0.0002) {
+    if (Math.abs(camAngleTarget - camAngle) < 0.0003) camAngle = camAngleTarget;
+    if (Math.abs(camPitchTarget - camPitch) < 0.0003) camPitch = camPitchTarget;
+    var changed = Math.abs(prevAngle - camAngle) > 0.0002 || Math.abs(prevPitch - camPitch) > 0.0002;
+    if (changed) {
       applyCameraBounds();
       layoutDirty = true;
     }
@@ -461,6 +472,7 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
       tz + Math.cos(camAngle) * cp * dist
     );
     camera.lookAt(tx, ty, tz);
+    return changed;
   }
 
   /* ------------------------------ 颜色 ------------------------------ */
@@ -485,6 +497,7 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     hintRings.forEach(function (ring) {
       ring.material.color.set(accent);
     });
+    needsRender = true;
     if (!animating) renderAllVisuals();
   }
 
@@ -560,6 +573,7 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     buildButtons();
     fitCamera();
     layoutDirty = true;
+    needsRender = true;
   }
 
   /* partial: function(k, len) -> 该段高度比例 0..1 */
@@ -732,7 +746,7 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
   }
 
   function updatePourAnim(now) {
-    if (!pourAnim) return;
+    if (!pourAnim) return false;
     var u = Math.min(1, (now - pourAnim.start) / POUR_MS);
     var fromGroup = bottleGroups[pourAnim.from];
     var toGroup = bottleGroups[pourAnim.to];
@@ -826,6 +840,7 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
         win();
       }
     }
+    return true;
   }
 
   /* ------------------------------ 流程 ------------------------------ */
@@ -1010,28 +1025,42 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
   /* ------------------------------ 主循环 ------------------------------ */
   function updateLifts(dt) {
     var k = 1 - Math.exp(-12 * dt);
+    var changed = false;
     for (var i = 0; i < bottleGroups.length; i++) {
       if (pourAnim && pourAnim.from === i) continue;
       var target = selected === i ? 0.32 : 0;
-      lifts[i] += (target - lifts[i]) * k;
-      if (Math.abs(target - lifts[i]) < 0.002) lifts[i] = target;
+      if (Math.abs(target - lifts[i]) < 0.002) {
+        if (lifts[i] !== target) {
+          lifts[i] = target;
+          changed = true;
+        }
+      } else {
+        lifts[i] += (target - lifts[i]) * k;
+        changed = true;
+      }
       bottleGroups[i].position.y = lifts[i];
     }
+    return changed;
   }
 
   function updateHintRings(dt) {
     ringTime += dt;
     var pulse = 0.5 + 0.5 * Math.sin(ringTime * 5);
+    var anyOn = false;
     for (var i = 0; i < hintRings.length; i++) {
       var ring = hintRings[i];
       var on = !!hint && (hint[0] === i || hint[1] === i) && !animating;
       ring.visible = on;
       if (on) {
+        anyOn = true;
         var s = 1 + pulse * 0.1;
         ring.scale.set(s, s, 1);
         ring.material.opacity = 0.45 + 0.45 * pulse;
       }
     }
+    var changed = anyOn !== hintShown || anyOn;
+    hintShown = anyOn;
+    return changed;
   }
 
   function tick(now) {
@@ -1039,18 +1068,23 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
 
-    updateCamera(dt);
-    updateLifts(dt);
-    updatePourAnim(now);
-    updateHintRings(dt);
+    var active = updateCamera(dt);
+    if (updateLifts(dt)) active = true;
+    if (updatePourAnim(now)) active = true;
+    if (updateHintRings(dt)) active = true;
 
     if (layoutDirty) {
       camera.updateMatrixWorld();
       layoutButtons();
       layoutDirty = false;
+      active = true;
     }
 
-    renderer.render(scene, camera);
+    /* 静止时不重绘，降低手机 GPU 负载 */
+    if (active || needsRender) {
+      renderer.render(scene, camera);
+      needsRender = false;
+    }
     window.requestAnimationFrame(tick);
   }
 

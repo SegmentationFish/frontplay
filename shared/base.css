@@ -16,6 +16,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -136,7 +137,9 @@ p {
   line-height: 1;
   white-space: nowrap;
   user-select: none;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   transition:
     background-color var(--dur) var(--ease),
     border-color var(--dur) var(--ease),

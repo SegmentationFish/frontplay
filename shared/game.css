@@ -6,6 +6,7 @@
 body.game-page {
   display: flex;
   flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* ------------------------------ 顶栏 ------------------------------ */

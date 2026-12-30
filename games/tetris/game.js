@@ -163,6 +163,7 @@
   var lastTime = 0;
   var acc = 0;
   var colors = {};
+  var dirty = true;
 
   /* ------------------------------ 工具 ------------------------------ */
   function refreshColors() {
@@ -375,6 +376,7 @@
   }
 
   function syncControls() {
+    dirty = true;
     if (state === 'idle') {
       primaryBtn.textContent = T('btn.start');
       restartBtn.disabled = true;
@@ -442,6 +444,7 @@
     });
     var x = Math.floor((COLS - matrix.length) / 2);
     piece = { type: type, matrix: matrix, x: x, y: 0 };
+    dirty = true;
     if (collides(piece.matrix, piece.x, piece.y)) {
       piece = null;
       gameOver();
@@ -523,6 +526,7 @@
   }
 
   function move(dx) {
+    dirty = true;
     if (state !== 'running' || !piece) return;
     if (!collides(piece.matrix, piece.x + dx, piece.y)) {
       piece.x += dx;
@@ -531,6 +535,7 @@
   }
 
   function rotate(dir) {
+    dirty = true;
     if (state !== 'running' || !piece) return;
     if (piece.type === 'O') return;
     var rotated = rotateMatrix(piece.matrix, dir);
@@ -548,6 +553,7 @@
   }
 
   function softDrop(byInput) {
+    dirty = true;
     if (state !== 'running' || !piece) return;
     if (!collides(piece.matrix, piece.x, piece.y + 1)) {
       piece.y += 1;
@@ -559,6 +565,7 @@
   }
 
   function hardDrop() {
+    dirty = true;
     if (state !== 'running' || !piece) return;
     var dist = 0;
     while (!collides(piece.matrix, piece.x, piece.y + 1)) {
@@ -570,6 +577,7 @@
   }
 
   function holdPiece() {
+    dirty = true;
     if (state !== 'running' || !piece || holdUsed) return;
     var current = piece.type;
     if (holdType) {
@@ -661,7 +669,10 @@
         softDrop(false);
       }
     }
-    draw();
+    if (dirty) {
+      draw();
+      dirty = false;
+    }
     window.requestAnimationFrame(loop);
   }
 
@@ -741,16 +752,63 @@
 
   var pad = document.querySelector('.pad-tetris');
   if (pad) {
-    pad.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('[data-act]') : null;
-      if (!btn) return;
-      var act = btn.getAttribute('data-act');
+    var padHold = null;
+    var padTimer = null;
+    var padInterval = null;
+    var padPointerAt = 0;
+
+    var stopPadHold = function () {
+      if (padTimer) {
+        window.clearTimeout(padTimer);
+        padTimer = null;
+      }
+      if (padInterval) {
+        window.clearInterval(padInterval);
+        padInterval = null;
+      }
+      padHold = null;
+    };
+
+    var padAction = function (act) {
       if (act === 'left') move(-1);
       else if (act === 'right') move(1);
       else if (act === 'down') softDrop(true);
       else if (act === 'rotate') rotate(1);
       else if (act === 'hard') hardDrop();
       else if (act === 'hold') holdPiece();
+    };
+
+    /* 触屏：按住左右/下键连续移动（延迟 180ms 后每 65ms 一次） */
+    pad.addEventListener('pointerdown', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      if (act !== 'left' && act !== 'right' && act !== 'down') return;
+      e.preventDefault();
+      padPointerAt = Date.now();
+      stopPadHold();
+      padHold = act;
+      padAction(act);
+      padTimer = window.setTimeout(function () {
+        padTimer = null;
+        padInterval = window.setInterval(function () {
+          if (padHold === act) padAction(act);
+        }, 65);
+      }, 180);
+    });
+
+    pad.addEventListener('pointerup', stopPadHold);
+    pad.addEventListener('pointercancel', stopPadHold);
+    pad.addEventListener('pointerleave', stopPadHold);
+
+    pad.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      if ((act === 'left' || act === 'right' || act === 'down') && Date.now() - padPointerAt < 500) {
+        return;
+      }
+      padAction(act);
     });
   }
 

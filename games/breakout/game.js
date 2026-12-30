@@ -204,7 +204,7 @@
   function resize() {
     var rect = wrap.getBoundingClientRect();
     if (!rect.width) return;
-    var dpr = window.devicePixelRatio || 1;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
     draw();
@@ -503,6 +503,7 @@
 
   wrap.addEventListener('pointerdown', function (e) {
     pointerToPaddle(e.clientX);
+    if (state === 'idle') start();
   });
 
   document.addEventListener('keydown', function (e) {
