@@ -1,0 +1,23 @@
+{
+  "slug": "rhythm",
+  "title": "音游",
+  "titleEn": "Rhythm Game",
+  "tagline": "多判定线、自由下落，击打随节奏出现的音符。",
+  "taglineEn": "Multi‑judgement lines, free‑fall notes, hit them with the rhythm.",
+  "category": "街机",
+  "categoryEn": "Arcade",
+  "difficulty": "进阶",
+  "difficultyEn": "Medium",
+  "tags": ["反应", "节奏", "音乐"],
+  "tagsEn": ["Reflex", "Rhythm", "Music"],
+  "icon": "rhythm",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": {
+    "mode": "high",
+    "prefix": "最高",
+    "unit": "分",
+    "prefixEn": "Best",
+    "unitEn": "pts"
+  }
+}

@@ -1,0 +1,243 @@
+/* 点点连方格：比分条、SVG 棋盘、可命中的边与落定的方格 */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 520px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.dots-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  padding: clamp(6px, 1.6vw, 10px);
+  background: var(--board);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ------------------------------ 比分条 ------------------------------ */
+.score-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  width: min(100%, 520px);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.score-side {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  opacity: 0.55;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.score-side.is-active {
+  opacity: 1;
+}
+
+.score-side-end {
+  justify-content: flex-end;
+}
+
+.score-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--tone-2);
+  flex: none;
+}
+
+.score-side-end .score-swatch {
+  background: var(--tone-1);
+}
+
+.score-name {
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.score-value {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  min-width: 1.5ch;
+  text-align: center;
+}
+
+.turn-note {
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------ 棋盘元素 ------------------------------ */
+.dot {
+  fill: var(--line-strong);
+}
+
+/* 边：底衬（已画）+ 命中区 */
+.edge {
+  stroke: var(--line-strong);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.28;
+  transition:
+    stroke var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.edge.is-drawn {
+  opacity: 1;
+  stroke: var(--tone-2);
+}
+
+.edge.is-drawn.is-other {
+  stroke: var(--tone-1);
+}
+
+.edge.is-hint {
+  opacity: 0.85;
+  stroke: var(--accent);
+  stroke-dasharray: 5 4;
+}
+
+.edge-hit {
+  stroke: transparent;
+  stroke-width: 18;
+  stroke-linecap: round;
+  fill: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.edge-hit:focus-visible {
+  outline: none;
+  stroke: color-mix(in srgb, var(--focus) 22%, transparent);
+}
+
+/* 悬停高亮：仅鼠标设备 */
+.edge-group {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .edge-group:hover .edge:not(.is-drawn) {
+    opacity: 0.7;
+    stroke: var(--accent);
+  }
+}
+
+.edge-group.is-locked {
+  cursor: default;
+}
+
+.edge-group.is-locked:hover .edge:not(.is-drawn) {
+  opacity: 0.28;
+  stroke: var(--line-strong);
+}
+
+/* 已归属的方格 */
+.box {
+  fill: transparent;
+  transition: fill var(--dur-slow) var(--ease);
+}
+
+.box.is-claimed-a {
+  fill: color-mix(in srgb, var(--tone-2) 22%, transparent);
+}
+
+.box.is-claimed-b {
+  fill: color-mix(in srgb, var(--tone-1) 22%, transparent);
+}
+
+.box.is-fresh {
+  animation: box-settle 360ms var(--ease-out);
+}
+
+@keyframes box-settle {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.box-mark {
+  font-family: var(--font-mono);
+  font-size: 0.32em;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--tone-2);
+  pointer-events: none;
+}
+
+.box-mark.is-other {
+  fill: var(--tone-1);
+}
+
+/* 新落定方格的缩放 */
+.box-group.is-fresh .box-mark {
+  animation: mark-pop 360ms var(--ease-out);
+  transform-origin: center;
+}
+
+@keyframes mark-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------ 分组按钮 ------------------------------ */
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.seg-group.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seg-group .btn {
+  min-height: 40px;
+}
+
+.seg-group .btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.board-wrap .stage-overlay {
+  border-radius: var(--r-lg);
+}

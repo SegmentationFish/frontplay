@@ -132,14 +132,27 @@
   padding: 0 var(--sp-2);
 }
 
+/* 两行布局（10 瓶）加高场景，拉开行距并避免上下行按钮重叠 */
+.scene-box.is-two-rows {
+  height: 500px;
+}
+
 @media (max-width: 720px) {
   .scene-box {
     height: 300px;
+  }
+
+  .scene-box.is-two-rows {
+    height: 420px;
   }
 }
 
 @media (max-width: 420px) {
   .scene-box {
     height: 260px;
+  }
+
+  .scene-box.is-two-rows {
+    height: 400px;
   }
 }

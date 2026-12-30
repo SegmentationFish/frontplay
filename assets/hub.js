@@ -89,6 +89,16 @@
       '<circle cx="114" cy="28" r="8" fill="var(--tone-3)"/>' +
       '<circle cx="116" cy="25" r="2" fill="var(--tone-ink)"/>' +
       '</svg>',
+    'snake-hd':
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<g stroke="var(--board-line)" stroke-width="1"><path d="M0 22h140M0 44h140M0 66h140M28 0v86M56 0v86M84 0v86M112 0v86"/></g>' +
+      '<path d="M22 62h26V38h26v24h26V22" fill="none" stroke="var(--tone-3)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="112" cy="22" r="8" fill="var(--tone-3)"/>' +
+      '<circle cx="114" cy="19" r="2" fill="var(--tone-ink)"/>' +
+      '<circle cx="36" cy="20" r="6" fill="var(--tone-4)"/>' +
+      '<circle cx="122" cy="64" r="6" fill="var(--tone-2)"/>' +
+      '<circle cx="70" cy="70" r="4" fill="var(--tone-5)"/>' +
+      '</svg>',
     tetris:
       '<svg viewBox="0 0 140 86" aria-hidden="true">' +
       '<g fill="var(--tone-1)"><rect x="34" y="10" width="13" height="13" rx="3"/><rect x="50" y="10" width="13" height="13" rx="3"/><rect x="66" y="10" width="13" height="13" rx="3"/><rect x="50" y="26" width="13" height="13" rx="3"/></g>' +
@@ -145,6 +155,41 @@
       '<polygon points="124,36 96,50 96,60 124,46" fill="var(--tone-1)" opacity=".5"/>' +
       '<rect x="45" y="43" width="10" height="17" rx="5" fill="var(--accent)"/>' +
       '<circle cx="50" cy="40" r="6" fill="var(--accent)"/>' +
+      '</svg>',
+    dots:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<rect x="70" y="20" width="30" height="23" fill="var(--tone-1)" opacity=".3"/>' +
+      '<rect x="40" y="43" width="30" height="23" fill="var(--tone-4)" opacity=".3"/>' +
+      '<g stroke="var(--board-ink)" stroke-opacity=".45" stroke-width="3" stroke-linecap="round">' +
+      '<path d="M40 20h30M70 20h30M40 43h30M40 66h30M70 66h30"/>' +
+      '<path d="M40 20v23M70 20v23M100 20v23M40 43v23M100 43v23"/>' +
+      '</g>' +
+      '<g fill="var(--accent)">' +
+      '<circle cx="40" cy="20" r="4.5"/><circle cx="70" cy="20" r="4.5"/><circle cx="100" cy="20" r="4.5"/>' +
+      '<circle cx="40" cy="43" r="4.5"/><circle cx="70" cy="43" r="4.5"/><circle cx="100" cy="43" r="4.5"/>' +
+      '<circle cx="40" cy="66" r="4.5"/><circle cx="70" cy="66" r="4.5"/><circle cx="100" cy="66" r="4.5"/>' +
+      '</g>' +
+      '</svg>',
+    memory:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<rect x="24" y="17" width="30" height="52" rx="6" fill="var(--board-line)"/>' +
+      '<path d="M29 62 49 24M37 66 57 28" stroke="var(--surface)" stroke-width="2" stroke-opacity=".6"/>' +
+      '<rect x="60" y="17" width="30" height="52" rx="6" fill="var(--surface)" stroke="var(--board-ink)" stroke-opacity=".28" stroke-width="2"/>' +
+      '<circle cx="75" cy="43" r="7" fill="var(--tone-1)"/>' +
+      '<rect x="96" y="17" width="30" height="52" rx="6" fill="var(--surface)" stroke="var(--board-ink)" stroke-opacity=".28" stroke-width="2"/>' +
+      '<circle cx="111" cy="43" r="7" fill="var(--tone-1)"/>' +
+      '</svg>',
+    rhythm:
+      '<svg viewBox="0 0 140 86" aria-hidden="true">' +
+      '<g stroke="var(--board-line)" stroke-width="1.5">' +
+      '<path d="M40 0v86M64 0v86M88 0v86M112 0v86"/>' +
+      '</g>' +
+      '<rect x="34" y="12" width="12" height="18" rx="4" fill="var(--tone-1)"/>' +
+      '<rect x="58" y="32" width="12" height="18" rx="4" fill="var(--tone-2)"/>' +
+      '<rect x="82" y="20" width="12" height="18" rx="4" fill="var(--tone-3)"/>' +
+      '<rect x="106" y="36" width="12" height="18" rx="4" fill="var(--tone-4)"/>' +
+      '<rect x="26" y="62" width="92" height="3" rx="1.5" fill="var(--accent)"/>' +
+      '<circle cx="64" cy="63.5" r="8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-opacity=".5"/>' +
       '</svg>'
   };
 

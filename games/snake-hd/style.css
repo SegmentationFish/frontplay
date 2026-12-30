@@ -1,0 +1,113 @@
+/* 贪吃蛇 HD：无限地图画布与经验条、道具徽标 */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 680px);
+  height: 500px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--board);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#board {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.board-wrap .stage-overlay {
+  border-radius: 0;
+  pointer-events: none;
+}
+
+/* 经验条 */
+.xp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.xp {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.xp-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  transition: width 120ms linear;
+}
+
+.xp-text {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 道具计时 */
+.power-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.power-row[hidden] {
+  display: none;
+}
+
+.power-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.power-chip[hidden] {
+  display: none;
+}
+
+.power-chip.is-boost {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.power-chip.is-inv {
+  background: color-mix(in srgb, var(--tone-2) 16%, transparent);
+  color: var(--tone-2);
+}
+
+@media (max-width: 720px) {
+  .board-wrap {
+    height: 440px;
+  }
+}
+
+@media (max-width: 420px) {
+  .board-wrap {
+    height: 400px;
+  }
+}

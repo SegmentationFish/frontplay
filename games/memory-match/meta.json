@@ -1,0 +1,23 @@
+{
+  "slug": "memory-match",
+  "title": "记忆力配对",
+  "titleEn": "Memory Match",
+  "tagline": "翻开两张相同的卡牌，直到所有成对消除。",
+  "taglineEn": "Flip two matching cards until all pairs are gone.",
+  "category": "益智",
+  "categoryEn": "Puzzle",
+  "difficulty": "轻松",
+  "difficultyEn": "Easy",
+  "tags": ["记忆", "休闲"],
+  "tagsEn": ["Memory", "Relax"],
+  "icon": "memory",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": {
+    "mode": "low",
+    "prefix": "最少",
+    "unit": "步",
+    "prefixEn": "Best",
+    "unitEn": "moves"
+  }
+}

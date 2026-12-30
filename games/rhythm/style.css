@@ -1,0 +1,93 @@
+/* 音游：画布、判定提示与侧栏分组 */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 820px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.rhythm-scene {
+  position: relative;
+  width: 100%;
+}
+
+.rhythm-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-lg);
+  background: var(--board);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ------------------------------ 判定提示 ------------------------------ */
+.judge-hint {
+  position: absolute;
+  top: 11%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: var(--tone-3);
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 3.4vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-shadow: 0 1px 3px var(--canvas);
+  opacity: 0;
+}
+
+.judge-hint.is-show {
+  animation: judge-pulse 560ms var(--ease-out);
+}
+
+@keyframes judge-pulse {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1);
+  }
+}
+
+/* ------------------------------ 分组按钮 ------------------------------ */
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.seg-group.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seg-group .btn {
+  min-height: 40px;
+}
+
+.seg-group .btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.seg-group .btn:disabled {
+  opacity: 0.4;
+}
+
+.board-wrap .stage-overlay {
+  border-radius: var(--r-lg);
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="dots.pageTitle">点点连方格 · FrontPlay</title>
+  <meta name="description" content="轮流画线，谁连出更多方格谁获胜。">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('frontplay:theme') || 'null');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (err) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../shared/i18n.js" defer></script>
+  <script src="../../shared/game-shell.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body class="game-page">
+  <a class="skip-link" href="#stage" data-i18n="dots.skip">跳到游戏</a>
+
+  <header class="game-top">
+    <div class="game-top-inner">
+      <a class="back-link" href="../../index.html">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span data-i18n="nav.back">全部游戏</span>
+      </a>
+      <div class="game-heading">
+        <h1 data-i18n="dots.title">点点连方格</h1>
+        <p class="game-tagline" data-i18n="dots.tagline">轮流画线，谁连出更多方格谁获胜。</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-icon btn-ghost btn-lang" type="button" data-action="lang" aria-label="Switch to English">EN</button>
+        <button class="btn btn-icon btn-ghost" type="button" data-action="mute" aria-label="关闭音效"></button>
+        <button class="btn btn-icon btn-ghost" type="button" data-action="theme" aria-label="切换主题"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <section class="game-stage" id="stage" aria-label="Dots &amp; Boxes">
+      <div class="score-strip">
+        <div class="score-side" id="side-a">
+          <span class="score-swatch" aria-hidden="true"></span>
+          <span class="score-name" id="name-a">你</span>
+          <output class="score-value" id="score-a">0</output>
+        </div>
+        <p class="turn-note" id="turn-note" aria-live="polite">轮到你画线</p>
+        <div class="score-side score-side-end" id="side-b">
+          <output class="score-value" id="score-b">0</output>
+          <span class="score-name" id="name-b">电脑</span>
+          <span class="score-swatch" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="stage-frame">
+        <div class="board-wrap" id="board-wrap">
+          <svg class="dots-board" id="board" role="group" aria-label="Dots and Boxes board"></svg>
+          <div class="stage-overlay" id="overlay" hidden>
+            <div class="overlay-card">
+              <p class="overlay-kicker" id="overlay-kicker">本局结束</p>
+              <h2 class="overlay-title" id="overlay-title">平局</h2>
+              <p class="overlay-text" id="overlay-text">你 <strong>0</strong> : <strong>0</strong> 电脑</p>
+              <div class="overlay-actions">
+                <button class="btn btn-primary" id="overlay-btn" type="button">再来一局</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="stage-note" data-i18n="dots.note">已画好的边不可重复；连成最后一个方格的玩家得分，并可继续画。</p>
+    </section>
+
+    <aside class="game-panel" aria-label="Game info">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label" data-i18n="dots.statBoxes">方格</span>
+          <output class="stat-value" id="boxes-left">0</output>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="stat.best">最佳</span>
+          <output class="stat-value" id="best">—</output>
+        </div>
+      </div>
+      <div class="seg-group" role="group" aria-label="Board size">
+        <button class="btn btn-sm" type="button" data-size="small" aria-pressed="true" data-i18n="dots.sizeSmall">小 2×2</button>
+        <button class="btn btn-sm" type="button" data-size="medium" aria-pressed="false" data-i18n="dots.sizeMedium">中 3×3</button>
+        <button class="btn btn-sm" type="button" data-size="large" aria-pressed="false" data-i18n="dots.sizeLarge">大 4×4</button>
+      </div>
+      <div class="seg-group is-two" role="group" aria-label="Opponent">
+        <button class="btn btn-sm" type="button" data-mode="ai" aria-pressed="true" data-i18n="dots.modeAi">对电脑</button>
+        <button class="btn btn-sm" type="button" data-mode="duo" aria-pressed="false" data-i18n="dots.modeDuo">双人同屏</button>
+      </div>
+      <div class="panel-actions">
+        <button class="btn btn-primary" id="restart-btn" type="button" data-i18n="btn.restart">重新开始</button>
+      </div>
+      <details class="help" open>
+        <summary data-i18n="help.title">操作说明</summary>
+        <ul class="help-list">
+          <li><span data-i18n="dots.helpDraw">画线</span><span class="help-keys"><span data-i18n="dots.keyClick">点击</span> / <kbd>Enter</kbd></span></li>
+          <li><span data-i18n="dots.helpTab">选择某条边</span><span class="help-keys"><kbd>Tab</kbd></span></li>
+          <li><span data-i18n="dots.helpRestart">重新开始</span><span class="help-keys"><kbd>R</kbd></span></li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="game-foot">FrontPlay · games/dots/</footer>
+  <p id="game-live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+</body>
+</html>

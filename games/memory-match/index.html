@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="memory.pageTitle">记忆力配对 · FrontPlay</title>
+  <meta name="description" content="翻开两张相同的卡牌，直到所有成对消除。">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('frontplay:theme') || 'null');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (err) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../shared/tokens.css">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../shared/i18n.js" defer></script>
+  <script src="../../shared/game-shell.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body class="game-page">
+  <a class="skip-link" href="#stage" data-i18n="memory.skip">跳到游戏</a>
+
+  <header class="game-top">
+    <div class="game-top-inner">
+      <a class="back-link" href="../../index.html">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span data-i18n="nav.back">全部游戏</span>
+      </a>
+      <div class="game-heading">
+        <h1 data-i18n="memory.title">记忆力配对</h1>
+        <p class="game-tagline" data-i18n="memory.tagline">翻开两张相同的卡牌，直到所有成对消除。</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-icon btn-ghost btn-lang" type="button" data-action="lang" aria-label="Switch to English">EN</button>
+        <button class="btn btn-icon btn-ghost" type="button" data-action="mute" aria-label="关闭音效"></button>
+        <button class="btn btn-icon btn-ghost" type="button" data-action="theme" aria-label="切换主题"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-layout">
+    <section class="game-stage" id="stage" aria-label="Memory Match">
+      <div class="stage-frame">
+        <div class="board-wrap" id="board-wrap">
+          <div class="memory-grid" id="grid" role="group" aria-label="Memory Match">
+            <!-- 由脚本填充 -->
+          </div>
+          <div class="stage-overlay" id="overlay" hidden>
+            <div class="overlay-card">
+              <p class="overlay-kicker" id="overlay-kicker">游戏结束</p>
+              <h2 class="overlay-title" id="overlay-title">全部匹配完成</h2>
+              <p class="overlay-text" id="overlay-text">用了 <strong id="text-moves">0</strong> 步，用时 <strong id="text-time">0</strong> 秒。</p>
+              <div class="overlay-actions">
+                <button class="btn btn-primary" id="overlay-btn" type="button">再来一局</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="stage-note" data-i18n="memory.note">翻开两张相同的卡牌；匹配成功则消除，否则会翻回背面。</p>
+    </section>
+
+    <aside class="game-panel" aria-label="Game info">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label" data-i18n="stat.moves">步数</span>
+          <output class="stat-value" id="moves">0</output>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="stat.time">时间</span>
+          <output class="stat-value" id="timer">0</output>
+        </div>
+        <div class="stat stat-wide">
+          <span class="stat-label" data-i18n="stat.best">最佳</span>
+          <output class="stat-value" id="best">—</output>
+        </div>
+      </div>
+      <div class="diff-group" role="group" aria-label="Difficulty">
+        <button class="btn btn-sm" type="button" data-diff="easy" aria-pressed="true" data-i18n="memory.easy">4×3</button>
+        <button class="btn btn-sm" type="button" data-diff="medium" aria-pressed="false" data-i18n="memory.medium">4×4</button>
+        <button class="btn btn-sm" type="button" data-diff="hard" aria-pressed="false" data-i18n="memory.hard">4×5</button>
+      </div>
+      <div class="panel-actions">
+        <button class="btn btn-primary" id="restart-btn" type="button" data-i18n="btn.restart">重新开始</button>
+      </div>
+      <details class="help" open>
+        <summary data-i18n="help.title">操作说明</summary>
+        <ul class="help-list">
+          <li><span data-i18n="memory.helpFlip">翻开卡牌</span><span class="help-keys"><span data-i18n="memory.keyClick">点击</span> / <kbd>Enter</kbd></span></li>
+          <li><span data-i18n="memory.helpMove">移动焦点</span><span class="help-keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span></li>
+          <li><span data-i18n="memory.helpRestart">重新开始</span><span class="help-keys"><kbd>R</kbd></span></li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="game-foot">FrontPlay · games/memory-match/</footer>
+  <p id="game-live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+</body>
+</html>

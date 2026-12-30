@@ -1,0 +1,17 @@
+{
+  "slug": "snake-hd",
+  "title": "贪吃蛇 HD",
+  "titleEn": "Snake HD",
+  "tagline": "无限地图，吃大、升级、开道具。",
+  "taglineEn": "Endless field. Grow, level up, grab power-ups.",
+  "category": "街机",
+  "categoryEn": "Arcade",
+  "difficulty": "轻松",
+  "difficultyEn": "Easy",
+  "tags": ["成长", "道具"],
+  "tagsEn": ["Growth", "Power-ups"],
+  "icon": "snake-hd",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": { "mode": "high", "prefix": "最高", "unit": "分", "prefixEn": "Best", "unitEn": "pts" }
+}

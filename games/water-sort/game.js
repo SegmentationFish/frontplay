@@ -24,10 +24,14 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
   var SEG_H = 0.64;
   var BASE_Y = 0.16;
   var SPACING_X = 1.75;
-  var SPACING_Z = 1.85;
+  var SPACING_Z = 7.6;
   var POUR_MS = 760;
   var POUR_SPLIT_A = 0.28;
   var POUR_SPLIT_B = 0.72;
+  var POUR_TILT = (62 * Math.PI) / 180;
+  var POUR_LIFT = 3.55;
+  var POUR_SIDE = 2.9;
+  var ZOOM_EXTRA = 1.96;
 
   FP.i18n.register({
     zh: {
@@ -169,6 +173,8 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
   var lastTime = 0;
   var needsRender = true;
   var hintShown = false;
+  var zoom = 0;
+  var zoomTarget = 0;
 
   /* 拖动旋转视角 */
   var press = null;
@@ -427,7 +433,8 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     var sp = Math.sin(camPitch);
     var cp = Math.cos(camPitch);
     var needHalfW = maxX * ca + maxZ * sa;
-    var needHalfH = maxX * sa * sp + maxZ * ca * sp + 1.6 * cp + 0.25;
+    var needHalfH =
+      maxX * sa * sp + maxZ * ca * sp + 1.6 * cp + 0.25 + zoom * ZOOM_EXTRA * cp * 1.15;
     var halfW = Math.max(needHalfW, needHalfH * aspect);
     var halfH = halfW / aspect;
     camera.left = -halfW;
@@ -445,6 +452,19 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     renderer.setSize(w, h, false);
     applyCameraBounds();
     layoutDirty = true;
+  }
+
+  function updateZoom(dt) {
+    var k = 1 - Math.exp(-10 * dt);
+    if (Math.abs(zoomTarget - zoom) < 0.002) {
+      if (zoom !== zoomTarget) {
+        zoom = zoomTarget;
+        return true;
+      }
+      return false;
+    }
+    zoom += (zoomTarget - zoom) * k;
+    return true;
   }
 
   function updateCamera(dt) {
@@ -513,6 +533,7 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     var cols = Math.min(5, n);
     var rows = Math.ceil(n / cols);
     layout = { cols: cols, rows: rows };
+    els.box.classList.toggle('is-two-rows', rows > 1);
 
     for (var i = 0; i < n; i++) {
       var col = i % cols;
@@ -661,20 +682,39 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     var w = els.box.clientWidth;
     var h = els.box.clientHeight;
     if (!w || !h) return;
+    var twoRows = layout.rows > 1;
+
+    /* 两行布局时按行间距限制按钮高度，避免上下两行按钮重叠误触 */
+    var gapPx = Infinity;
+    if (twoRows) {
+      var g0 = new THREE.Vector3(0, 0, -SPACING_Z / 2).project(camera);
+      var g1 = new THREE.Vector3(0, 0, SPACING_Z / 2).project(camera);
+      gapPx = Math.abs((-g1.y * 0.5 + 0.5 - (-g0.y * 0.5 + 0.5)) * h);
+    }
+
     for (var i = 0; i < bottleGroups.length; i++) {
       var g = bottleGroups[i];
-      var mid = new THREE.Vector3(g.userData.baseX, 1.55, g.userData.baseZ).project(camera);
-      var top = new THREE.Vector3(g.userData.baseX, BOTTLE_H + 0.3, g.userData.baseZ).project(camera);
-      var bot = new THREE.Vector3(g.userData.baseX, -0.15, g.userData.baseZ).project(camera);
-      var sx = (mid.x * 0.5 + 0.5) * w;
+      var bx = g.userData.baseX;
+      var bz = g.userData.baseZ;
+      var top = new THREE.Vector3(bx, BOTTLE_H + 0.1, bz).project(camera);
+      var bot = new THREE.Vector3(bx, 0, bz).project(camera);
+      var left = new THREE.Vector3(bx - 0.62, 1.5, bz).project(camera);
+      var right = new THREE.Vector3(bx + 0.62, 1.5, bz).project(camera);
+
       var ty = (-top.y * 0.5 + 0.5) * h;
       var by = (-bot.y * 0.5 + 0.5) * h;
-      var bh = Math.max(48, by - ty + 20);
-      var bw = Math.max(44, bh * 0.5);
+      var lx = (left.x * 0.5 + 0.5) * w;
+      var rx = (right.x * 0.5 + 0.5) * w;
+      var sx = (lx + rx) / 2;
+
+      var bw = Math.max(44, Math.abs(rx - lx) + 10);
+      var bh = Math.max(44, by - ty + 10);
+      if (twoRows) bh = Math.min(bh, Math.max(44, gapPx * 0.86));
+
       var btn = buttons[i];
       if (!btn) continue;
       btn.style.left = (sx - bw / 2).toFixed(1) + 'px';
-      btn.style.top = (ty - 10).toFixed(1) + 'px';
+      btn.style.top = (by - bh + 4).toFixed(1) + 'px';
       btn.style.width = bw.toFixed(1) + 'px';
       btn.style.height = bh.toFixed(1) + 'px';
     }
@@ -730,14 +770,15 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
       side: side,
       fromBase: new THREE.Vector3(fromGroup.userData.baseX, 0, fromGroup.userData.baseZ),
       hover: new THREE.Vector3(
-        toGroup.userData.baseX + side * 0.95,
-        1.05,
-        toGroup.userData.baseZ + 0.25
+        toGroup.userData.baseX + side * POUR_SIDE,
+        POUR_LIFT,
+        toGroup.userData.baseZ + 0.1
       ),
-      tilt: side * ((58 * Math.PI) / 180),
+      tilt: side * POUR_TILT,
       finalized: false
     };
     animating = true;
+    zoomTarget = 1;
     els.layer.classList.add('is-busy');
     setBottleVisual(fromIdx, prevFrom);
     setBottleVisual(toIdx, prevTo);
@@ -854,6 +895,8 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     animating = false;
     pourAnim = null;
     pendingWin = false;
+    zoom = 0;
+    zoomTarget = 0;
     if (streamMesh) streamMesh.visible = false;
     els.layer.classList.remove('is-busy');
 
@@ -1069,6 +1112,11 @@ import * as THREE from '../../shared/vendor/three.module.min.js';
     lastTime = now;
 
     var active = updateCamera(dt);
+    if (updateZoom(dt)) {
+      applyCameraBounds();
+      layoutDirty = true;
+      active = true;
+    }
     if (updateLifts(dt)) active = true;
     if (updatePourAnim(now)) active = true;
     if (updateHintRings(dt)) active = true;

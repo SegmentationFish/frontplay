@@ -1,0 +1,23 @@
+{
+  "slug": "dots",
+  "title": "点点连方格",
+  "titleEn": "Dots & Boxes",
+  "tagline": "轮流画线，谁连出更多方格谁获胜。",
+  "taglineEn": "Take turns drawing lines, complete more boxes to win.",
+  "category": "策略",
+  "categoryEn": "Strategy",
+  "difficulty": "轻松",
+  "difficultyEn": "Easy",
+  "tags": ["轮流", "二人"],
+  "tagsEn": ["Turn‑based", "Two‑player"],
+  "icon": "dots",
+  "added": "2026-12-30",
+  "version": "1.0.0",
+  "best": {
+    "mode": "high",
+    "prefix": "最高",
+    "unit": "分",
+    "prefixEn": "Best",
+    "unitEn": "pts"
+  }
+}

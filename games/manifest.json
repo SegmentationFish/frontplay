@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-30T13:44:49.243Z",
+  "generatedAt": "2026-12-30T14:55:38.188Z",
   "games": [
     {
       "slug": "2048",
@@ -86,6 +86,36 @@
       "path": "games/water-sort/"
     },
     {
+      "slug": "dots",
+      "title": "点点连方格",
+      "titleEn": "Dots & Boxes",
+      "tagline": "轮流画线，谁连出更多方格谁获胜。",
+      "taglineEn": "Take turns drawing lines, complete more boxes to win.",
+      "category": "策略",
+      "categoryEn": "Strategy",
+      "difficulty": "轻松",
+      "difficultyEn": "Easy",
+      "tags": [
+        "轮流",
+        "二人"
+      ],
+      "tagsEn": [
+        "Turn‑based",
+        "Two‑player"
+      ],
+      "icon": "dots",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高",
+        "unit": "分",
+        "prefixEn": "Best",
+        "unitEn": "pts"
+      },
+      "path": "games/dots/"
+    },
+    {
       "slug": "tetris",
       "title": "俄罗斯方块",
       "titleEn": "Tetris",
@@ -114,6 +144,36 @@
         "unitEn": "pts"
       },
       "path": "games/tetris/"
+    },
+    {
+      "slug": "memory-match",
+      "title": "记忆力配对",
+      "titleEn": "Memory Match",
+      "tagline": "翻开两张相同的卡牌，直到所有成对消除。",
+      "taglineEn": "Flip two matching cards until all pairs are gone.",
+      "category": "益智",
+      "categoryEn": "Puzzle",
+      "difficulty": "轻松",
+      "difficultyEn": "Easy",
+      "tags": [
+        "记忆",
+        "休闲"
+      ],
+      "tagsEn": [
+        "Memory",
+        "Relax"
+      ],
+      "icon": "memory",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "best": {
+        "mode": "low",
+        "prefix": "最少",
+        "unit": "步",
+        "prefixEn": "Best",
+        "unitEn": "moves"
+      },
+      "path": "games/memory-match/"
     },
     {
       "slug": "minesweeper",
@@ -169,6 +229,36 @@
       "path": "games/snake/"
     },
     {
+      "slug": "snake-hd",
+      "title": "贪吃蛇 HD",
+      "titleEn": "Snake HD",
+      "tagline": "无限地图，吃大、升级、开道具。",
+      "taglineEn": "Endless field. Grow, level up, grab power-ups.",
+      "category": "街机",
+      "categoryEn": "Arcade",
+      "difficulty": "轻松",
+      "difficultyEn": "Easy",
+      "tags": [
+        "成长",
+        "道具"
+      ],
+      "tagsEn": [
+        "Growth",
+        "Power-ups"
+      ],
+      "icon": "snake-hd",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高",
+        "unit": "分",
+        "prefixEn": "Best",
+        "unitEn": "pts"
+      },
+      "path": "games/snake-hd/"
+    },
+    {
       "slug": "jump",
       "title": "跳一跳",
       "titleEn": "Hop",
@@ -197,6 +287,38 @@
         "unitEn": "pts"
       },
       "path": "games/jump/"
+    },
+    {
+      "slug": "rhythm",
+      "title": "音游",
+      "titleEn": "Rhythm Game",
+      "tagline": "多判定线、自由下落，击打随节奏出现的音符。",
+      "taglineEn": "Multi‑judgement lines, free‑fall notes, hit them with the rhythm.",
+      "category": "街机",
+      "categoryEn": "Arcade",
+      "difficulty": "进阶",
+      "difficultyEn": "Medium",
+      "tags": [
+        "反应",
+        "节奏",
+        "音乐"
+      ],
+      "tagsEn": [
+        "Reflex",
+        "Rhythm",
+        "Music"
+      ],
+      "icon": "rhythm",
+      "added": "2026-12-30",
+      "version": "1.0.0",
+      "best": {
+        "mode": "high",
+        "prefix": "最高",
+        "unit": "分",
+        "prefixEn": "Best",
+        "unitEn": "pts"
+      },
+      "path": "games/rhythm/"
     }
   ]
 }

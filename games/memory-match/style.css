@@ -1,0 +1,202 @@
+/* 记忆力配对：3D 翻牌、网格自适应、配对成功的落定态 */
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 520px);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 2.2vw, 14px);
+  width: 100%;
+  padding: clamp(10px, 2.4vw, 16px);
+  background: var(--board);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+
+/* 每种难度的行数 */
+.memory-grid[data-diff="easy"] {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.memory-grid[data-diff="medium"] {
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+.memory-grid[data-diff="hard"] {
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
+
+/* ------------------------------ 卡牌 ------------------------------ */
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  perspective: 640px;
+  -webkit-tap-highlight-color: transparent;
+  appearance: none;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 320ms var(--ease-out);
+}
+
+.card[data-flipped="true"] .card-inner {
+  transform: rotateY(180deg);
+}
+
+/* 不翻动（读屏与减少动效时直接切换） */
+@media (prefers-reduced-motion: reduce) {
+  .card-inner {
+    transition: none;
+  }
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* 背面：纸面纹样 */
+.card-back {
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.card-back::after {
+  content: "";
+  width: 46%;
+  height: 46%;
+  border: 1.75px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  opacity: 0.75;
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+  .card:not(:disabled):hover .card-back {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .card:not(:disabled):hover .card-back::after {
+    border-color: var(--accent);
+  }
+}
+
+/* 正面：按 tone 着色的图形 */
+.card-front {
+  transform: rotateY(180deg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.card-front svg {
+  width: 58%;
+  height: 58%;
+  fill: none;
+  stroke: var(--card-tone, var(--tone-1));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card-front[data-solid="true"] svg {
+  fill: var(--card-tone, var(--tone-1));
+  stroke: none;
+}
+
+/* 配对成功的卡牌 */
+.card.is-matched {
+  cursor: default;
+}
+
+.card.is-matched .card-front {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.card.is-matched .card-front svg {
+  stroke: var(--accent);
+  opacity: 0.85;
+}
+
+.card.is-matched .card-inner {
+  animation: card-settle 320ms var(--ease-out);
+}
+
+@keyframes card-settle {
+  0% {
+    transform: rotateY(180deg) scale(1);
+  }
+  45% {
+    transform: rotateY(180deg) scale(1.06);
+  }
+  100% {
+    transform: rotateY(180deg) scale(1);
+  }
+}
+
+/* 未配对翻回时的轻微抖动提示 */
+.card.is-wrong .card-front {
+  border-color: var(--danger);
+}
+
+.card.is-wrong .card-inner {
+  animation: card-nudge 260ms var(--ease);
+}
+
+@keyframes card-nudge {
+  0%,
+  100% {
+    transform: rotateY(180deg) translateX(0);
+  }
+  30% {
+    transform: rotateY(180deg) translateX(-3px);
+  }
+  70% {
+    transform: rotateY(180deg) translateX(3px);
+  }
+}
+
+/* 焦点环落在卡牌上 */
+.card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-md);
+}
+
+.board-wrap .stage-overlay {
+  border-radius: var(--r-lg);
+}
