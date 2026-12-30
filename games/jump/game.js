@@ -1,21 +1,32 @@
 /* ==========================================================================
-   跳一跳
-   CSS 3D 等距场景：平台立方体、朝向相机的棋子、按住蓄力松开跳跃、完美落点加分
+   跳一跳（Three.js 等距场景）
+   平台与棋子均为真实 3D 方块，带方向光阴影；蓄力压扁 → 起跳拉伸 → 抛物线 → 落地回弹
    ========================================================================== */
+import * as THREE from '../../shared/vendor/three.module.min.js';
+
 (function () {
   'use strict';
 
   var FP = window.FrontPlay;
   var SLUG = 'jump';
-  var S = 86;
-  var H = 34;
+
+  /* 世界单位 */
+  var S = 2.4;
+  var H = 1.0;
+  var PIECE_W = 1.0;
+  var PIECE_H = 1.2;
+  var GAP_MIN = 2.6;
+  var GAP_MAX = 4.4;
+  var MIN_JUMP = 1.1;
+  var MAX_JUMP = 5.4;
+  var PERFECT_RADIUS = 0.35;
   var CHARGE_MS = 1100;
-  var MIN_JUMP = 40;
-  var MAX_JUMP = 190;
-  var PERFECT_RADIUS = 12;
-  var COS = 0.70710678;
-  var SIN = 0.57922797;
   var TONES = [1, 2, 3, 4, 5, 6];
+  var CAM_OFFSET = new THREE.Vector3(8.5, 11, 8.5);
+  var LIGHT_DIR = new THREE.Vector3(6, 12, 5);
+  var CAM_HEIGHT = 0.6;
+  var HALF_VIEW = 5.2;
+  var FACE_GAIN = [0.72, 0.86, 1.08, 0.5, 1.0, 0.62];
 
   FP.i18n.register({
     zh: {
@@ -76,10 +87,7 @@
 
   var els = {
     viewport: document.getElementById('viewport'),
-    world: document.getElementById('world'),
-    platforms: document.getElementById('platforms'),
-    player: document.getElementById('player'),
-    sprite: document.getElementById('sprite'),
+    scene: document.getElementById('scene'),
     floatText: document.getElementById('float-text'),
     overlay: document.getElementById('overlay'),
     overlayKicker: document.getElementById('overlay-kicker'),
@@ -91,11 +99,14 @@
     primaryBtn: document.getElementById('primary-btn')
   };
 
+  /* ------------------------------ 状态 ------------------------------ */
   var state = 'idle'; // idle | running | over
   var all = [];
   var cur = null;
   var next = null;
-  var player = { x: 0, y: H, z: 0 };
+  var player = { x: 0, y: 0, z: 0 }; // y 为离平台顶面的高度
+  var squashX = 1;
+  var squashY = 1;
   var score = 0;
   var combo = 0;
   var best = FP.best.get(SLUG, 0);
@@ -105,8 +116,128 @@
   var chargeStart = 0;
   var jump = null;
   var falling = null;
+  var landAnim = null;
   var toneIndex = 0;
   var lastAxis = null;
+
+  /* ------------------------------ Three.js ------------------------------ */
+  var renderer = null;
+  var scene = null;
+  var camera = null;
+  var camFocus = null;
+  var camTarget = null;
+  var sun = null;
+  var hemi = null;
+  var platformGeo = null;
+  var pieceGeo = null;
+  var pieceMesh = null;
+  var pieceMat = null;
+  var platformMats = {};
+  var lastTime = 0;
+
+  function hexColor(name, fallback) {
+    return new THREE.Color(FP.cssVar(name, fallback));
+  }
+
+  function buildPlatformMats(tone) {
+    var base = hexColor('--tone-' + tone, '#c2410c');
+    return FACE_GAIN.map(function (gain) {
+      return new THREE.MeshStandardMaterial({
+        color: base.clone().multiplyScalar(gain),
+        roughness: 0.62,
+        metalness: 0.02
+      });
+    });
+  }
+
+  function refreshColors() {
+    TONES.forEach(function (tone) {
+      if (!platformMats[tone]) return;
+      var base = hexColor('--tone-' + tone, '#c2410c');
+      platformMats[tone].forEach(function (mat, i) {
+        mat.color.copy(base).multiplyScalar(FACE_GAIN[i]);
+      });
+    });
+    if (pieceMat) pieceMat.color.copy(hexColor('--accent', '#b4430e'));
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (hemi) hemi.intensity = dark ? 0.95 : 1.3;
+    if (sun) sun.intensity = dark ? 2.7 : 2.4;
+  }
+
+  function initThree() {
+    renderer = new THREE.WebGLRenderer({ canvas: els.scene, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    scene = new THREE.Scene();
+    camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    camFocus = new THREE.Vector3(0, CAM_HEIGHT, 0);
+    camTarget = new THREE.Vector3(0, CAM_HEIGHT, 0);
+
+    hemi = new THREE.HemisphereLight(0xffffff, 0x8a8578, 1.3);
+    scene.add(hemi);
+
+    sun = new THREE.DirectionalLight(0xffffff, 2.4);
+    sun.position.copy(LIGHT_DIR);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -10;
+    sun.shadow.camera.right = 10;
+    sun.shadow.camera.top = 10;
+    sun.shadow.camera.bottom = -10;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 40;
+    sun.shadow.bias = -0.0006;
+    sun.shadow.normalBias = 0.02;
+    scene.add(sun);
+    scene.add(sun.target);
+
+    platformGeo = new THREE.BoxGeometry(S, H, S);
+    pieceGeo = new THREE.BoxGeometry(PIECE_W, PIECE_H, PIECE_W);
+    pieceMat = new THREE.MeshStandardMaterial({ color: 0xb4430e, roughness: 0.48, metalness: 0.04 });
+    pieceMesh = new THREE.Mesh(pieceGeo, pieceMat);
+    pieceMesh.castShadow = true;
+    pieceMesh.receiveShadow = true;
+    scene.add(pieceMesh);
+
+    refreshColors();
+    resize();
+  }
+
+  function resize() {
+    if (!renderer) return;
+    var w = els.viewport.clientWidth;
+    var h = els.viewport.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    var aspect = w / h;
+    var halfH = HALF_VIEW;
+    var halfW = halfH * aspect;
+    camera.left = -halfW;
+    camera.right = halfW;
+    camera.top = halfH;
+    camera.bottom = -halfH;
+    camera.updateProjectionMatrix();
+  }
+
+  function updateCamera(dt) {
+    var k = 1 - Math.exp(-7 * dt);
+    camFocus.lerp(camTarget, k);
+    camera.position.copy(camFocus).add(CAM_OFFSET);
+    camera.lookAt(camFocus);
+    sun.position.copy(camFocus).add(LIGHT_DIR);
+    sun.target.position.copy(camFocus);
+    sun.target.updateMatrixWorld();
+  }
+
+  function applyPiece() {
+    pieceMesh.position.set(player.x, H + player.y + (PIECE_H * squashY) / 2, player.z);
+    pieceMesh.scale.set(squashX, squashY, squashX);
+  }
 
   /* ------------------------------ 平台 ------------------------------ */
   function toneFor() {
@@ -117,15 +248,13 @@
 
   function createPlatform(x, z) {
     var tone = toneFor();
-    var el = document.createElement('div');
-    el.className = 'platform';
-    el.style.setProperty('--x', String(x));
-    el.style.setProperty('--z', String(z));
-    el.style.setProperty('--tone', 'var(--tone-' + tone + ')');
-    el.innerHTML =
-      '<span class="pf pf-top"></span><span class="pf pf-front"></span><span class="pf pf-right"></span>';
-    els.platforms.appendChild(el);
-    var platform = { x: x, z: z, tone: tone, el: el };
+    if (!platformMats[tone]) platformMats[tone] = buildPlatformMats(tone);
+    var mesh = new THREE.Mesh(platformGeo, platformMats[tone]);
+    mesh.position.set(x, H / 2, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    var platform = { x: x, z: z, tone: tone, mesh: mesh };
     all.push(platform);
     return platform;
   }
@@ -133,13 +262,7 @@
   function trimPlatforms() {
     while (all.length > 4) {
       var old = all.shift();
-      if (old.el && old.el.parentNode) old.el.parentNode.removeChild(old.el);
-    }
-  }
-
-  function markCurrent() {
-    for (var i = 0; i < all.length; i++) {
-      all[i].el.classList.toggle('is-current', all[i] === cur);
+      scene.remove(old.mesh);
     }
   }
 
@@ -147,37 +270,14 @@
     var useX = Math.random() < 0.5;
     if (lastAxis !== null && Math.random() < 0.75) useX = lastAxis === 'z';
     lastAxis = useX ? 'x' : 'z';
-    var dist = 88 + Math.random() * 80;
+    var dist = GAP_MIN + Math.random() * (GAP_MAX - GAP_MIN);
     var nx = cur.x + (useX ? -dist : 0);
     var nz = cur.z + (useX ? 0 : -dist);
     next = createPlatform(nx, nz);
     trimPlatforms();
-    markCurrent();
   }
 
-  /* ------------------------------ 渲染 ------------------------------ */
-  function renderPlayer() {
-    els.player.style.setProperty('--x', player.x.toFixed(1));
-    els.player.style.setProperty('--y', player.y.toFixed(1));
-    els.player.style.setProperty('--z', player.z.toFixed(1));
-  }
-
-  function setSquash(sx, sy) {
-    els.sprite.style.setProperty('--sx', sx.toFixed(3));
-    els.sprite.style.setProperty('--sy', sy.toFixed(3));
-  }
-
-  function setSpin(deg) {
-    els.sprite.style.setProperty('--spin', deg.toFixed(1) + 'deg');
-  }
-
-  function updateCamera() {
-    var sx = COS * (player.x - player.z);
-    var sy = SIN * (player.x + player.z);
-    els.world.style.setProperty('--wx', (-sx).toFixed(1) + 'px');
-    els.world.style.setProperty('--wy', (-sy).toFixed(1) + 'px');
-  }
-
+  /* ------------------------------ 界面 ------------------------------ */
   function updateStats() {
     els.score.textContent = FP.fmt(score);
     els.best.textContent = FP.fmt(best);
@@ -230,14 +330,17 @@
   /* ------------------------------ 流程 ------------------------------ */
   function stopCharge() {
     charging = false;
-    setSquash(1, 1);
+    squashX = 1;
+    squashY = 1;
   }
 
   function resetGame() {
     stopCharge();
     jump = null;
     falling = null;
-    els.platforms.innerHTML = '';
+    landAnim = null;
+
+    for (var i = 0; i < all.length; i++) scene.remove(all[i].mesh);
     all = [];
     toneIndex = 0;
     lastAxis = null;
@@ -247,16 +350,17 @@
     power = 0;
 
     cur = createPlatform(0, 0);
-    cur.el.classList.add('is-current');
-    player.x = cur.x;
-    player.z = cur.z;
-    player.y = H;
+    player.x = 0;
+    player.y = 0;
+    player.z = 0;
     spawnNext();
 
-    setSpin(0);
-    setSquash(1, 1);
-    renderPlayer();
-    updateCamera();
+    camFocus.set(0, CAM_HEIGHT, 0);
+    camTarget.set(0, CAM_HEIGHT, 0);
+    squashX = 1;
+    squashY = 1;
+    applyPiece();
+    updateCamera(0.016);
     updateStats();
   }
 
@@ -270,9 +374,6 @@
   }
 
   function restart() {
-    stopCharge();
-    jump = null;
-    falling = null;
     resetGame();
     state = 'running';
     syncControls();
@@ -300,29 +401,24 @@
     var dx = next.x - cur.x;
     var dz = next.z - cur.z;
     var len = Math.hypot(dx, dz) || 1;
-    var dirX = dx / len;
-    var dirZ = dz / len;
-    var spinDir = dx !== 0 ? (dx < 0 ? -1 : 1) : dz < 0 ? 1 : -1;
 
+    landAnim = null;
     jump = {
       start: performance.now(),
-      dur: 380 + dist * 0.9,
+      dur: 380 + dist * 62,
       fromX: player.x,
       fromZ: player.z,
-      dirX: dirX,
-      dirZ: dirZ,
+      dirX: dx / len,
+      dirZ: dz / len,
       dist: dist,
-      height: 58 + dist * 0.34,
-      spinDir: spinDir
+      height: 1.5 + dist * 0.34
     };
-    setSquash(1, 1);
     FP.sfx.tap();
   }
 
   function finishJump(now) {
     jump = null;
-    setSpin(0);
-    setSquash(1, 1);
+    landAnim = { start: now };
 
     var landX = player.x;
     var landZ = player.z;
@@ -344,11 +440,10 @@
         newRecord = true;
         FP.best.submit(SLUG, score);
       }
-      player.y = H;
-      renderPlayer();
+      player.y = 0;
       cur = next;
       spawnNext();
-      updateCamera();
+      camTarget.set(player.x, CAM_HEIGHT, player.z);
       updateStats();
       showFloat(perfect ? T('jump.perfect') : T('jump.plusOne'));
       if (perfect) FP.sfx.eat();
@@ -360,8 +455,7 @@
     if (onCur) {
       player.x = cur.x;
       player.z = cur.z;
-      player.y = H;
-      renderPlayer();
+      player.y = 0;
       combo = 0;
       updateStats();
       FP.sfx.drop();
@@ -371,6 +465,7 @@
 
     combo = 0;
     updateStats();
+    landAnim = null;
     falling = { start: now, y0: player.y };
     FP.sfx.over();
     FP.announce(T('jump.annOver', { score: score }));
@@ -386,10 +481,15 @@
 
   /* ------------------------------ 主循环 ------------------------------ */
   function tick(now) {
+    if (!lastTime) lastTime = now;
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+
     if (charging) {
       var p = Math.min(1, Math.max(0, (now - chargeStart) / CHARGE_MS));
       power = p;
-      setSquash(1 + p * 0.18, 1 - p * 0.28);
+      squashX = 1 + p * 0.16;
+      squashY = 1 - p * 0.26;
     }
 
     if (jump) {
@@ -397,22 +497,46 @@
       var d = jump.dist * t;
       player.x = jump.fromX + jump.dirX * d;
       player.z = jump.fromZ + jump.dirZ * d;
-      player.y = H + jump.height * 4 * t * (1 - t);
-      setSpin(jump.spinDir * 360 * t);
-      renderPlayer();
+      player.y = jump.height * 4 * t * (1 - t);
+
+      if (t < 0.18) {
+        var k = 1 - t / 0.18;
+        squashX = 1 - 0.07 * k;
+        squashY = 1 + 0.14 * k;
+      } else if (!landAnim) {
+        squashX = 1;
+        squashY = 1;
+      }
+
       if (t >= 1) finishJump(now);
     }
 
+    if (landAnim) {
+      var lt = (now - landAnim.start) / 190;
+      if (lt >= 1) {
+        landAnim = null;
+        squashX = 1;
+        squashY = 1;
+      } else {
+        var remain = 1 - lt;
+        var amp = remain * remain;
+        squashX = 1 + 0.14 * amp;
+        squashY = 1 - 0.24 * amp;
+      }
+    }
+
     if (falling) {
-      var ft = (now - falling.start) / 620;
-      player.y = falling.y0 - 320 * ft * ft - 40 * ft;
-      renderPlayer();
+      var ft = (now - falling.start) / 650;
+      player.y = falling.y0 - 5.5 * ft * ft - 0.8 * ft;
       if (ft >= 1) {
         falling = null;
         gameOver();
       }
     }
 
+    applyPiece();
+    updateCamera(dt);
+    renderer.render(scene, camera);
     window.requestAnimationFrame(tick);
   }
 
@@ -477,14 +601,33 @@
     if (document.hidden) stopCharge();
   });
 
+  window.addEventListener('frontplay:themechange', function () {
+    refreshColors();
+  });
+
   window.addEventListener('frontplay:langchange', function () {
     syncControls();
   });
 
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) {
+    new ResizeObserver(resize).observe(els.viewport);
+  }
+
   /* ------------------------------ 启动 ------------------------------ */
+  initThree();
   resetGame();
   state = 'idle';
   syncControls();
-  renderPlayer();
   window.requestAnimationFrame(tick);
+
+  /* 只读调试入口，供自动化测试读取当前平台与落点 */
+  window.__hopDebug = function () {
+    return {
+      cur: { x: cur.x, z: cur.z },
+      next: { x: next.x, z: next.z },
+      player: { x: player.x, y: player.y, z: player.z },
+      score: score
+    };
+  };
 })();

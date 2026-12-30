@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="../../shared/i18n.js" defer></script>
   <script src="../../shared/game-shell.js" defer></script>
-  <script src="game.js" defer></script>
+  <script type="module" src="game.js"></script>
 </head>
 <body class="game-page">
   <a class="skip-link" href="#stage" data-i18n="water.skip">跳到游戏</a>
@@ -51,8 +51,9 @@
   <main class="game-layout">
     <section class="game-stage" id="stage" aria-label="Water Sort">
       <div class="stage-frame">
-        <div class="bottles-wrap" id="bottles-wrap">
-          <div class="bottles" id="bottles" role="group" aria-label="Bottles"></div>
+        <div class="scene-box" id="scene-box">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <div class="bottles-layer" id="bottles-layer" role="group" aria-label="Bottles"></div>
           <div class="stage-overlay" id="overlay" hidden>
             <div class="overlay-card">
               <p class="overlay-kicker" id="overlay-kicker" data-i18n="water.winKicker">第 1 关完成</p>
@@ -65,7 +66,7 @@
           </div>
         </div>
       </div>
-      <p class="stage-note" data-i18n="water.note">点击瓶子倒水，拖动可旋转视角。</p>
+      <p class="stage-note" data-i18n="water.note">点击瓶子倒水，拖动空白处旋转视角。</p>
     </section>
 
     <aside class="game-panel" aria-label="Game info">

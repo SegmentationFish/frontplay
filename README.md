@@ -60,6 +60,13 @@ python -m http.server 8080
 
 页面右上角的 `EN / 中` 按钮切换语言，选择保存在 `localStorage` 的 `frontplay:lang`。页面文案用 `data-i18n` 标记，脚本内通过 `FrontPlay.i18n.t(key, vars)` 取词；共享文案在 `shared/i18n.js`，各游戏字典在对应 `game.js` 顶部。
 
+## 3D 渲染
+
+倒水与跳一跳使用本地打包的 Three.js（r160，MIT，`shared/vendor/three.module.min.js`），无需联网即可运行：
+
+- 跳一跳：正交等距相机、方向光阴影、立方块棋子，蓄力压扁 → 起跳拉伸 → 抛物线 → 落地回弹。
+- 倒水：圆柱玻璃瓶与分段液体，倒水时源瓶抬起、倾斜、液流注入、液面变化后复位；可拖动旋转视角。
+
 ## 部署
 
 使用 GitHub Pages 的分支部署：
