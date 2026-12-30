@@ -52,9 +52,11 @@ python -m http.server 8080
 
 ## 部署
 
-推送到 `main` 后，`.github/workflows/deploy.yml` 会重新生成清单、执行校验并发布到 GitHub Pages。
+仓库已配置 GitHub Pages 的分支部署：推送到 `main` 后，站点直接由分支根目录提供。
 
-首次部署需在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
+首次部署需在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **Deploy from a branch**，分支选择 `main`，目录选择 `/ (root)`。
+
+如需在每次推送时自动重建清单，可启用 Actions 部署：把 `scripts/deploy-pages.yml` 复制为 `.github/workflows/deploy.yml` 并推送（推送账号的 Token 需要 `workflow` 权限），再把 Pages 的 Source 切换为 **GitHub Actions**。
 
 ## 校验
 
